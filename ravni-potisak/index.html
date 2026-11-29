@@ -58,20 +58,45 @@ input[type=range]{flex:1;height:44px;accent-color:var(--ink)}
 .pics{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 6px}.pics figure{margin:0;flex:1 1 160px;max-width:300px}.pics img{width:100%;height:auto;display:block;border-radius:10px;background:#070914;aspect-ratio:3/4}.pics figcaption{font-size:13px;font-style:italic;color:var(--mut);margin-top:3px}.src{font-size:11.5px;color:var(--mut);margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
 .nu.op{cursor:zoom-in;box-shadow:0 0 0 2px var(--bg),0 0 0 3px currentColor}
 </style>
-<link rel="stylesheet" href="../assets/vjezba.css?v=2026112903">
+<style>
+/* Mirnija varijanta: uloge bez okvira, manje teksta, stupac prati fazu pokreta. */
+h1{margin-bottom:2px}
+.en{color:var(--mut);font-size:clamp(13px,1.4vw,16px);letter-spacing:.06em;margin-bottom:12px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--mut);margin:-4px 0 clamp(14px,2vw,24px)}
+.leg .tg{font-size:.85em}
+.sec{border:0!important;background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:4px 0 2px!important;border-radius:0}
+.sl{font-size:11px!important;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)!important;font-weight:600;margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.it{padding:3px 6px;margin:0 -6px clamp(4px,.8vw,8px)!important}
+.it .n{display:flex;align-items:center;gap:2px}
+.nu.op{box-shadow:none}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center}
+.it .a{grid-column:2;grid-row:1;margin:0;display:flex;align-items:center;gap:6px;justify-content:flex-end;color:var(--mut);font-size:clamp(11px,1.2vw,13.5px)}
+.it .a .tg{margin:0;order:2}
+.it .l{grid-column:1/3}
+@media (max-width:640px){.it{display:block}.it .a{justify-content:flex-start;margin-top:2px}.it .a .tg{order:0}.leg{font-size:11.5px}}
+.it .what,.it .l{display:none}
+.it:hover .what,.it:focus-visible .what,.it.on .what{display:inline}
+.it:hover .l,.it:focus-visible .l,.it.on .l{display:block}
+.it:hover,.it.on{background:rgba(255,255,255,.04)}
+.L,.R{transition:opacity .45s}
+.stage.dn .R:not(.fig),.stage.up .L:not(.fig){opacity:.38}
+.hd{font-size:clamp(14px,1.8vw,19px)!important;letter-spacing:.04em}
+</style>
+<link rel="stylesheet" href="../assets/vjezba.css?v=2026112904">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
-<body><canvas id="kosmos" aria-hidden="true"></canvas><main>
+<body><canvas id="kosmos" aria-hidden="true" data-mirno></canvas><main>
 <a class="nazad" id="nazad" href="../#prsa"><span aria-hidden="true">←</span> Prsa</a>
-<h1>Ravni potisak s bučicama (flat dumbbell press)</h1>
+<h1>Ravni potisak s bučicama</h1><div class="en">flat dumbbell press</div>
 <div class="pl"><b>Ravan:</b> transverzalna (horizontalna)<br><b>Osa:</b> longitudinalna (uzdužna)</div>
+<div class="leg"><span><span class="tg">ITE</span>izotonička ekscentrična</span><span><span class="tg">ITK</span>izotonička koncentrična</span><span><span class="tg">IM</span>izometrička</span></div>
 <div class="stage" id="stage">
 <div class="fig"><div class="in">
 <div class="view" id="view"><canvas id="cv" role="img" aria-label="3D tijelo izvodi ravni potisak s bučicama na klupi, mišići numerirani i obojeni po ulozi"></canvas><div class="ld" id="ld">Učitavam tijelo…</div></div>
 <div class="ctl"><button id="pp" aria-label="Pauza">❚❚</button><input type="range" id="sl" min="0" max="100" step="1" value="0" aria-label="Dubina spuštanja"></div>
 </div></div>
 </div>
-<div class="key c bot"><span><span class="tg">ITE</span>izotonička ekscentrična</span><span><span class="tg">ITK</span>izotonička koncentrična</span><span><span class="tg">IM</span>izometrička</span></div>
+
 <p class="ft">Ležeći na ravnoj klupi, stopala na podu, lopatice skupljene. Dodirni mišić u popisu da ga istakneš na tijelu, a broj da otvoriš prozor mišića. 3D model: <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html">BodyParts3D</a>, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, i <a href="https://www.z-anatomy.com/">Z-Anatomy</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; pokret je šematski, za učenje.</p>
 </main>
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="card">
@@ -104,11 +129,11 @@ html+=`<div class="${s.c} hd" style="grid-row:1">${s.t}</div>`;
 html+=`<div class="${s.c} jt" style="grid-row:2">${s.j.map(([a,b])=>`<b>${a}:</b> ${b}`).join('<br>')}</div>`;
 RO.forEach((r,ri)=>{html+=`<div class="${s.c} sec" style="grid-row:${ri+3};border-color:${CL[r]}"><div class="sl" style="color:${CL[r]}">${RN[r]}</div>`;
 M.forEach((m,i)=>{if(m[0]!==r)return;const[cd,a]=s.m[i];
-html+=`<div class="it" data-i="${i}" tabindex="0" role="button"><div class="n"><span class="nu op" data-o="${i}" style="background:${CL[r]};color:#fff">${i+1}</span>${m[1]}</div><div class="l">${m[2]}</div><div class="a"><span class="tg">${cd}</span>${a}</div></div>`});
+html+=`<div class="it" data-i="${i}" tabindex="0" role="button"><div class="n"><span class="nu op" data-o="${i}" style="background:${CL[r]};color:#fff">${i+1}</span>${m[1]}</div><div class="a"><span class="tg">${cd}</span><span class="what">${a}</span></div><div class="l">${m[2]}</div></div>`});
 html+='</div>'})});
 stage.insertAdjacentHTML('beforeend',html);
 let focus=-1,cur=0;
-const setFocus=i=>{focus=focus===i?-1:i;stage.querySelectorAll('.it').forEach(x=>x.style.opacity=focus<0||+x.dataset.i===focus?1:.3);labs.forEach((l,k)=>l.style.opacity=focus<0||focus===k?1:.3);dirty=true};
+const setFocus=i=>{focus=focus===i?-1:i;stage.querySelectorAll('.it').forEach(x=>{x.style.opacity=focus<0||+x.dataset.i===focus?1:.3;x.classList.toggle('on',+x.dataset.i===focus)});labs.forEach((l,k)=>l.style.opacity=focus<0||focus===k?1:.3);dirty=true};
 // Prozor mišića. Slika je isti 3D model; "pog" je smjer gledanja (sprijeda, straga, bočno).
 const INF=[
 {pog:'front',g:'Prsa',dl:'Dijelovi',d:['Ključnični dio (gornji)','Prsnokosno-rebreni dio (srednji)','Trbušni dio (donji)'],
@@ -203,7 +228,7 @@ async function init(){
   {const c=document.createElement('canvas');c.width=256;c.height=420;const x=c.getContext('2d'),g=x.createRadialGradient(115,150,0,115,150,300);
    g.addColorStop(0,'#1d2a6b');g.addColorStop(.45,'#100c2e');g.addColorStop(1,'#04050c');x.fillStyle=g;x.fillRect(0,0,256,420);
    const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;scene.background=tx}
-  const [meta,buf]=await Promise.all([fetch('../assets/tijelo/tijelo.json?v=2026112903').then(r=>r.json()),fetch('../assets/tijelo/tijelo.bin?v=2026112903').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})]);
+  const [meta,buf]=await Promise.all([fetch('../assets/tijelo/tijelo.json?v=2026112904').then(r=>r.json()),fetch('../assets/tijelo/tijelo.bin?v=2026112904').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})]);
   const V=meta.vertices,q=new Int16Array(buf,0,V*3),nrm=new Int8Array(buf,meta.nrmOffset,V*3),idx=new Uint16Array(buf,meta.idxOffset,meta.indices);
   const lo=meta.lo,hi=meta.hi,pos=new Float32Array(V*3);
   for(let v=0;v<V;v++)for(let a=0;a<3;a++)pos[v*3+a]=(lo[a]+hi[a])/2+q[v*3+a]/32767*(hi[a]-lo[a])/2;
@@ -286,7 +311,9 @@ function resize(){if(!ready)return;const w=view.clientWidth,h=view.clientHeight;
 addEventListener('resize',resize);
 // Pomak broja od središta mišića (px, smjer na zaslonu), da se brojevi ne preklapaju.
 const OFF=[[6,-16],[-24,-6],[14,8],[-26,10],[-30,26],[10,-12],[4,30]];
+let lastT=0;
 function frame(t){
+  if(Math.abs(t-lastT)>1e-4){const dn=t>lastT;stage.classList.toggle('dn',dn);stage.classList.toggle('up',!dn)}lastT=t;
   cur=t;const segs=pose(t);uni.uSeg.value=segs;
   const act=[.55+.45*t,.5+.4*t,.45+.4*t,.6,.6,.55,.15];
   // U fokusu: ostali mišići postaju prozirni da se vidi i duboki mišić.
@@ -329,7 +356,7 @@ const loop=now=>{requestAnimationFrame(loop);if(!ready||!visible||document.hidde
 btn();requestAnimationFrame(loop);
 init().catch(()=>{ld.textContent='3D model se nije učitao.'});
 </script>
-<script src="../assets/kosmos.js?v=2026112903"></script>
+<script src="../assets/kosmos.js?v=2026112904"></script>
 <script>/* Natrag: ako je došla s početne, vrati se tamo (s istom regijom). */
 {const n=document.getElementById('nazad'),r=document.referrer;try{const u=new URL(r);if(u.origin===location.origin&&u.pathname===new URL('../',location.href).pathname&&u.hash){n.href='../'+u.hash;n.lastChild.textContent=' Natrag'}}catch(e){}}</script>
 </body>
