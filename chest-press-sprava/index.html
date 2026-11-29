@@ -58,7 +58,7 @@ input[type=range]{flex:1;height:44px;accent-color:var(--ink)}
 .pics{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 6px}.pics figure{margin:0;flex:1 1 160px;max-width:300px}.pics img{width:100%;height:auto;display:block;border-radius:10px;background:#070914;aspect-ratio:3/4}.pics figcaption{font-size:13px;font-style:italic;color:var(--mut);margin-top:3px}.src{font-size:11.5px;color:var(--mut);margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
 .nu.op{cursor:zoom-in;box-shadow:0 0 0 2px var(--bg),0 0 0 3px currentColor}
 </style>
-<link rel="stylesheet" href="../assets/vjezba.css?v=2026112906">
+<link rel="stylesheet" href="../assets/vjezba.css?v=2026112907">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body><canvas id="kosmos" aria-hidden="true" data-mirno></canvas><main>
@@ -124,12 +124,12 @@ if(location.hash.includes('solo'))document.body.classList.add('solo');
 const ss=(a,b,v)=>{const t=Math.min(1,Math.max(0,(v-a)/(b-a)));return t*t*(3-2*t)};
 const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
 const SH=V3(-.175,1.37,-.025),EL=V3(-.22,1.115,-.02),WR=V3(-.255,.885,0),GR=V3(-.262,.83,.028);
-// Segmenti: 0 stopalo, 1 potkoljenica, 2 natkoljenica, 3 trup, 4/5 desna nadlaktica/podlaktica, 6/7 lijeva.
-const NSEG=8;
-function weights(x,y){
-  if(y<.1)return[0,1,ss(.055,.1,y)];
-  if(y<.5)return[1,2,ss(.42,.5,y)];
-  return[2,3,ss(.84,.97,y)];
+// Segmenti: 0/1/2 desno stopalo/potkoljenica/natkoljenica, 3 trup, 4/5 desna nadlaktica/podlaktica, 6/7 lijeva, 8/9/10 lijevo stopalo/potkoljenica/natkoljenica.
+const NSEG=11;
+function weights(x,y){const L=x<0?[0,1,2]:[8,9,10];
+  if(y<.1)return[L[0],L[1],ss(.055,.1,y)];
+  if(y<.5)return[L[1],L[2],ss(.42,.5,y)];
+  return[L[2],3,ss(.84,.97,y)];
 }
 // Ruke: nadlaktica i podlaktica prepoznaju se po imenu; mišići preko lakta i ramena se blago miješaju.
 const UPPER=/deltoid|biceps brachii|triceps brachii|(^|\s)brachialis|coracobrachialis/i;
@@ -144,35 +144,52 @@ function armW(n,x,y,bone){
   if(UPPER.test(n)||FORE.test(n))return[U,F,1-ss(1.06,1.16,y)];
   return null;
 }
-// Postavke vježbe (položaj tijela, put ruku, kamera, oprema): tools/gen-vjezbe.py.
-const CFG={"trup": -8, "kuk": [0, 0.5, 0], "noge": [-88, 2, 0], "ruke": {"u": [[-0.05, -0.15, 0.99], [-0.85, -0.3, -0.42]], "f": [[-0.04, -0.12, 0.99], [0.05, -0.1, 1]]}, "kam": {"pos": [-1.75, 1.55, 1.95], "look": [0, 0.92, 0], "fov": 37}, "oprema": ["sjedalo", ["poluge", [-0.55, 1.75, -0.3]]]};
-// Tijelo: zakret trupa oko osi x, kuk postavljen na zadanu točku.
-const G=(()=>{const a=CFG.trup*Math.PI/180,c=Math.cos(a),s=Math.sin(a),hy=.885*c+.02*s,hz=.885*s-.02*c;return new THREE.Matrix4().makeTranslation(CFG.kuk[0],CFG.kuk[1]-hy,CFG.kuk[2]-hz).multiply(new THREE.Matrix4().makeRotationX(a))})();
-const restU=EL.clone().sub(SH).normalize(),restF=WR.clone().sub(EL).normalize();
+// Postavke vježbe (položaj tijela, put ruku i nogu, kamera, oprema): tools/gen-vjezbe.py.
+// Vrijednost [a,b] znači: a u položaju t=0, b u položaju t=1 (između se glatko mijenja).
+const CFG={"trup": -8, "kuk": [0, 0.5, 0], "noge": {"d": {"a": [-88, 2, 0]}, "l": {"a": [-88, 2, 0]}}, "ruke": {"u": [[-0.05, -0.15, 0.99], [-0.85, -0.3, -0.42]], "f": [[-0.04, -0.12, 0.99], [0.05, -0.1, 1]]}, "kam": {"pos": [-1.75, 1.55, 1.95], "look": [0, 0.92, 0], "fov": 37}, "oprema": ["sjedalo", ["poluge", [-0.55, 1.75, -0.3]]]};
+const D=Math.PI/180;
+const num=(p,t)=>Array.isArray(p)?p[0]+(p[1]-p[0])*t:p;
+const vec=(p,t)=>Array.isArray(p[0])?V3(...p[0]).lerp(V3(...p[1]),t):V3(...p);
+const H0=V3(0,.885,-.02),HR=V3(-.09,.885,-.02),KR=V3(-.09,.458,-.015),AR=V3(-.085,.072,-.02);
 const mir=v=>V3(-v.x,v.y,v.z);
-function armMats(t,left){
-  const m=v=>left?mir(v):v.clone(),s=m(SH),e=m(EL);
-  // Smjer nadlaktice: gore iznad prsa (t=0) -> u stranu, lakat malo ispod razine tijela (t=1). Podlaktica ostaje okomita.
-  const L=(p)=>V3(...p[0]).normalize().lerp(V3(...p[1]).normalize(),t).normalize(),u=L(CFG.ruke.u),f=L(CFG.ruke.f);
+const qx=a=>new THREE.Quaternion().setFromAxisAngle(V3(1,0,0),a);
+const qax=(ax,a)=>new THREE.Quaternion().setFromAxisAngle(ax==='y'?V3(0,1,0):V3(0,0,1),a);
+const place=(q,rest,w)=>new THREE.Matrix4().makeTranslation(w.x,w.y,w.z).multiply(new THREE.Matrix4().makeRotationFromQuaternion(q)).multiply(new THREE.Matrix4().makeTranslation(-rest.x,-rest.y,-rest.z));
+// Trup: nagib oko poprečne osi (0 uspravno, + naprijed, -90 leži na leđima), središte kuka u zadanoj točki.
+const torso=t=>place(qx(num(CFG.trup,t)*D),H0,vec(CFG.kuk,t));
+const restU=EL.clone().sub(SH).normalize(),restF=WR.clone().sub(EL).normalize();
+function armMats(t,left,a){
+  const m=v=>left?mir(v):v.clone(),s=m(SH),e=m(EL);let u,f;
+  if(CFG.ruke==='visi'){u=V3(-.1,-Math.cos(a),Math.sin(a)).normalize();f=V3(-.03,-Math.cos(a),Math.sin(a)+.1).normalize()}
+  else{const L=p=>Array.isArray(p[0])?V3(...p[0]).normalize().lerp(V3(...p[1]).normalize(),t).normalize():V3(...p).normalize();u=L(CFG.ruke.u);f=L(CFG.ruke.f)}
   const du=m(u),df=m(f);
-  const qU=new THREE.Quaternion().setFromUnitVectors(m(restU),du);
-  const U=new THREE.Matrix4().makeTranslation(s.x,s.y,s.z).multiply(new THREE.Matrix4().makeRotationFromQuaternion(qU)).multiply(new THREE.Matrix4().makeTranslation(-s.x,-s.y,-s.z));
+  const U=place(new THREE.Quaternion().setFromUnitVectors(m(restU),du),s,s);
   const e2=e.clone().applyMatrix4(U);
-  const qF=new THREE.Quaternion().setFromUnitVectors(m(restF),df);
-  const F=new THREE.Matrix4().makeTranslation(e2.x,e2.y,e2.z).multiply(new THREE.Matrix4().makeRotationFromQuaternion(qF)).multiply(new THREE.Matrix4().makeTranslation(-e.x,-e.y,-e.z));
+  const F=place(new THREE.Quaternion().setFromUnitVectors(m(restF),df),e,e2);
   return[U,F];
 }
+// Noga: zadani kutovi (natkoljenica, potkoljenica, stopalo u prostoru; + odmicanje) ili stopalo na mjestu (koljeno se izračuna).
+function leg(t,side,Mt){
+  const c=CFG.noge,s=side?c.l:c.d,mr=v=>side?mir(v):v.clone();
+  const hR=mr(HR),kR=mr(KR),aR=mr(AR),P=hR.clone().applyMatrix4(Mt);let dT,dS,qF;
+  if(s.ik){const A=vec(s.ik,t),a=.427,b=.386;const e=A.clone().sub(P);const d=Math.min(Math.max(e.length(),.05),a+b-.002);e.normalize();
+    const ca=(a*a+d*d-b*b)/(2*a*d),sa=Math.sqrt(Math.max(0,1-ca*ca)),n=V3(...(s.pol||[0,0,1]));if(side)n.x=-n.x;
+    const m=n.sub(e.clone().multiplyScalar(n.dot(e))).normalize();dT=e.clone().multiplyScalar(ca).add(m.multiplyScalar(sa));
+    const K=P.clone().add(dT.clone().multiplyScalar(a));dS=A.clone().sub(K).normalize();qF=qx(num(s.stop||0,t)*D)}
+  else{const qa=qax(s.os||'z',num(s.abd||0,t)*D*(side?1:-1)),dir=th=>V3(0,-Math.cos(th),-Math.sin(th)).applyQuaternion(qa);
+    dT=dir(num(s.a[0],t)*D);dS=dir(num(s.a[1],t)*D);qF=qa.clone().multiply(qx(num(s.a[2],t)*D))}
+  const MT=place(new THREE.Quaternion().setFromUnitVectors(kR.clone().sub(hR).normalize(),dT),hR,P);
+  const MS=place(new THREE.Quaternion().setFromUnitVectors(aR.clone().sub(kR).normalize(),dS),kR,kR.clone().applyMatrix4(MT));
+  const MF=place(qF,aR,aR.clone().applyMatrix4(MS));
+  return[MF,MS,MT];
+}
+const G=torso(0);
 const STAND=Array.from({length:NSEG},()=>new THREE.Matrix4());
 function pose(t){
-  // Noge: kut natkoljenice, potkoljenice i stopala u prostoru, preračunat u kut prema trupu.
-  const D=Math.PI/180,ft=(CFG.noge[0]-CFG.trup)*D,fs=(CFG.noge[1]-CFG.trup)*D,ff=(CFG.noge[2]-CFG.trup)*D;
-  const rotYZ=(p,o,f)=>{const dy=p[0]-o[0],dz=p[1]-o[1];return[o[0]+dy*Math.cos(f)-dz*Math.sin(f),o[1]+dy*Math.sin(f)+dz*Math.cos(f)]};
-  const H=J.H,K=rotYZ(J.K,H,ft),A=[K[0]+(J.A[0]-J.K[0])*Math.cos(fs)-(J.A[1]-J.K[1])*Math.sin(fs),K[1]+(J.A[0]-J.K[0])*Math.sin(fs)+(J.A[1]-J.K[1])*Math.cos(fs)];
-  const mk=(j0,j1,f)=>{const m=new THREE.Matrix4().makeTranslation(0,j1[0],j1[1]);m.multiply(new THREE.Matrix4().makeRotationX(f));m.multiply(new THREE.Matrix4().makeTranslation(0,-j0[0],-j0[1]));return m};
-  const [UR,FR]=armMats(t,false),[UL,FL]=armMats(t,true);
-  return[mk(J.A,A,ff),mk(J.K,K,fs),mk(J.H,H,ft),new THREE.Matrix4(),UR,FR,UL,FL].map(m=>G.clone().multiply(m));
+  const a=num(CFG.trup,t)*D,Mt=torso(t),[UR,FR]=armMats(t,false,a),[UL,FL]=armMats(t,true,a),R=leg(t,0,Mt),L=leg(t,1,Mt);
+  return[R[0],R[1],R[2],Mt,Mt.clone().multiply(UR),Mt.clone().multiply(FR),Mt.clone().multiply(UL),Mt.clone().multiply(FL),L[0],L[1],L[2]];
 }
-const VERT=`uniform mat4 uSeg[8]; attribute vec3 sk; attribute float mid; varying vec3 vN; varying vec3 vV; varying float vM;
+const VERT=`uniform mat4 uSeg[11]; attribute vec3 sk; attribute float mid; varying vec3 vN; varying vec3 vV; varying float vM;
 void main(){ mat4 A=uSeg[int(sk.x+.5)], B=uSeg[int(sk.y+.5)]; vec4 p=mix(A*vec4(position,1.),B*vec4(position,1.),sk.z);
  vec3 n=mix(mat3(A)*normal,mat3(B)*normal,sk.z); vec4 mv=modelViewMatrix*p; vN=normalize(normalMatrix*n); vV=normalize(-mv.xyz); vM=mid; gl_Position=projectionMatrix*mv; }`;
 const LIGHT=`float d=max(dot(n,normalize(vec3(.35,.55,.75))),0.); float f=pow(1.-max(dot(n,vV),0.),2.2);`;
@@ -184,7 +201,7 @@ async function init(){
   {const c=document.createElement('canvas');c.width=256;c.height=420;const x=c.getContext('2d'),g=x.createRadialGradient(115,150,0,115,150,300);
    g.addColorStop(0,'#1d2a6b');g.addColorStop(.45,'#100c2e');g.addColorStop(1,'#04050c');x.fillStyle=g;x.fillRect(0,0,256,420);
    const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;scene.background=tx}
-  const [meta,buf]=await Promise.all([fetch('../assets/tijelo/tijelo.json?v=2026112906').then(r=>r.json()),fetch('../assets/tijelo/tijelo.bin?v=2026112906').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})]);
+  const [meta,buf]=await Promise.all([fetch('../assets/tijelo/tijelo.json?v=2026112907').then(r=>r.json()),fetch('../assets/tijelo/tijelo.bin?v=2026112907').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})]);
   const V=meta.vertices,q=new Int16Array(buf,0,V*3),nrm=new Int8Array(buf,meta.nrmOffset,V*3),idx=new Uint16Array(buf,meta.idxOffset,meta.indices);
   const lo=meta.lo,hi=meta.hi,pos=new Float32Array(V*3);
   for(let v=0;v<V;v++)for(let a=0;a<3;a++)pos[v*3+a]=(lo[a]+hi[a])/2+q[v*3+a]/32767*(hi[a]-lo[a])/2;
@@ -247,7 +264,7 @@ async function init(){
   scene.add(new THREE.HemisphereLight(0x9fb4ff,0x0a0c1a,1.1));const dl=new THREE.DirectionalLight(0xffffff,1.2);dl.position.set(-1,3,1);scene.add(dl);
   const metal=new THREE.MeshStandardMaterial({color:0x3a4256,metalness:.6,roughness:.35}),pad=new THREE.MeshStandardMaterial({color:0x1b2135,roughness:.8}),plate=new THREE.MeshStandardMaterial({color:0x2a3045,metalness:.5,roughness:.4});
   const box=(w,h,d,mat,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);scene.add(o);props.push(o);return o};
-  const W=p=>V3(...p).applyMatrix4(G),A=CFG.trup*Math.PI/180,mir3=p=>[-p[0],p[1],p[2]];
+  const W=p=>V3(...p).applyMatrix4(G),A=num(CFG.trup,0)*D,mir3=p=>[-p[0],p[1],p[2]],S0=pose(0);
   const cyl=(r,mat)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,1,14),mat);scene.add(o);props.push(o);return o};
   const between=(o,a,b)=>{const d=b.clone().sub(a);o.position.copy(a).add(b).multiplyScalar(.5);o.scale.set(1,Math.max(d.length(),1e-4),1);o.quaternion.setFromUnitVectors(V3(0,1,0),d.normalize())};
   const post=(p,h)=>{box(.06,h,.06,metal,p.x,h/2,p.z);box(.36,.03,.06,metal,p.x,.015,p.z)};
@@ -255,7 +272,7 @@ async function init(){
   const hip=W([0,.885,-.02]);
   for(const e of CFG.oprema){const [k,arg]=Array.isArray(e)?e:[e];
     if(k==='klupa'){
-      if(CFG.trup<=-85){const b=box(.3,1.25,.06,pad,0,0,0);b.position.copy(W([0,1.05,-.16]));b.rotation.x=A;post(W([0,.6,-.16]),W([0,.6,-.16]).y-.03);post(W([0,1.5,-.16]),W([0,1.5,-.16]).y-.03)}
+      if(num(CFG.trup,0)<=-85){const b=box(.3,1.25,.06,pad,0,0,0);b.position.copy(W([0,1.05,-.16]));b.rotation.x=A;post(W([0,.6,-.16]),W([0,.6,-.16]).y-.03);post(W([0,1.5,-.16]),W([0,1.5,-.16]).y-.03)}
       else{const b=box(.3,.8,.06,pad,0,0,0);b.position.copy(W([0,1.3,-.16]));b.rotation.x=A;
         const st=box(.3,.06,.4,pad,hip.x,hip.y-.12,hip.z+.1);post(V3(0,0,hip.z+.1),hip.y-.15);
         const lo=W([0,1.0,-.2]);box(.06,.06,Math.abs(lo.z-hip.z),metal,0,.35,(lo.z+hip.z)/2);post(W([0,1.25,-.2]),W([0,1.25,-.2]).y-.05)}}
@@ -273,6 +290,27 @@ async function init(){
     if(k==='sajle'){for(let i=0;i<2;i++){const p=V3(...(i?mir3(arg):arg)),c=cyl(.004,new THREE.MeshBasicMaterial({color:0x9fb4ff,transparent:true,opacity:.7})),hd=cyl(.018,metal);
       box(.1,p.y+.12,.1,metal,p.x+(i?.06:-.06),(p.y+.12)/2,p.z);const pu=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.03,20),plate);pu.rotation.z=Math.PI/2;pu.position.copy(p);scene.add(pu);props.push(pu);
       eqUpd.push((a,b)=>{const g=i?b:a;between(c,p,g);between(hd,g.clone().add(V3(0,-.06,0)),g.clone().add(V3(0,.06,0)))})}}
+    if(k==='sipka_slobodna'){const bar=cyl(.014,metal),pl=[0,1].map(()=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.05,28),plate);p.rotation.z=Math.PI/2;scene.add(p);props.push(p);return p});
+      eqUpd.push((a,b)=>{const m=a.clone().add(b).multiplyScalar(.5);between(bar,V3(-.8,m.y,m.z),V3(.8,m.y,m.z));pl[0].position.set(-.66,m.y,m.z);pl[1].position.set(.66,m.y,m.z)})}
+    if(k==='smith_ledja'){const bar=cyl(.014,metal),pl=[0,1].map(()=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.04,24),plate);p.rotation.z=Math.PI/2;scene.add(p);props.push(p);return p});
+      const r=[cyl(.02,metal),cyl(.02,metal)];let z0=null;
+      eqUpd.push((a,b,S)=>{const m=V3(0,1.43,-.13).applyMatrix4(S[3]);between(bar,V3(-.7,m.y,m.z),V3(.7,m.y,m.z));pl[0].position.set(-.6,m.y,m.z);pl[1].position.set(.6,m.y,m.z);
+        if(z0===null)z0=m.z;r.forEach((o,i)=>between(o,V3(i?.68:-.68,0,z0),V3(i?.68:-.68,2.1,z0)))})}
+    if(k==='klupa_iza'){box(.42,.42,.34,pad,0,.21,arg);post(V3(0,0,arg),.01)}
+    if(k==='kickback'){const cp=box(.34,.42,.08,pad,0,0,0);cp.position.copy(W([0,1.2,.2]));cp.rotation.x=A;box(.08,cp.position.y,.08,metal,0,cp.position.y/2,cp.position.z+.12);
+      const hd=box(.5,.03,.03,metal,0,0,0);hd.position.copy(W([0,1.0,.42]));
+      const fp=box(.16,.03,.28,plate,0,0,0),rod=cyl(.02,metal),pv=V3(-.1,.62,-.05);
+      eqUpd.push((a,b,S)=>{fp.position.copy(V3(-.085,.0,.04).applyMatrix4(S[0]));fp.quaternion.setFromRotationMatrix(S[0]);between(rod,pv,fp.position)})}
+    if(k==='sajla_gleznja'){const p=V3(...arg),c=cyl(.004,new THREE.MeshBasicMaterial({color:0x9fb4ff,transparent:true,opacity:.7})),cf=cyl(.05,plate);
+      box(.12,1.9,.12,metal,p.x,.95,p.z+.08);const pu=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.03,20),plate);pu.rotation.z=Math.PI/2;pu.position.copy(p);scene.add(pu);props.push(pu);
+      eqUpd.push((a,b,S)=>{const an=AR.clone().applyMatrix4(S[0]).add(V3(0,.04,0));between(c,p,an);between(cf,an.clone().add(V3(0,-.03,0)),an.clone().add(V3(0,.03,0)))})}
+    if(k==='noge_jastuci'){for(let i=0;i<2;i++){const pd=box(.05,.17,.26,pad,0,0,0),rod=cyl(.018,metal),sx=(i?1:-1)*(arg==='van'?1:-1);
+      eqUpd.push((a,b,S)=>{const kn=(i?mir(KR):KR.clone()).applyMatrix4(S[i?10:2]),th=(i?mir(HR):HR.clone()).applyMatrix4(S[i?10:2]);const mid=kn.clone().lerp(th,.25);
+        const dir=kn.clone().sub(th).normalize(),side=V3(0,1,0).cross(dir).normalize().multiplyScalar(-sx*(i?-1:1));
+        pd.position.copy(mid.clone().add(side.multiplyScalar(.09)));pd.rotation.y=Math.atan2(dir.x,dir.z);between(rod,pd.position,V3(pd.position.x*.4,.25,hip.z+.05))})}}
+    if(k==='hiper'){const th=V3(-.09,.7,.1).applyMatrix4(S0[2]),an=AR.clone().applyMatrix4(S0[0]),la=num(CFG.noge.d.a[0],0)*D;
+      const tp=box(.42,.1,.34,pad,0,th.y-.06,th.z+.02);tp.rotation.x=la;const fp=box(.4,.04,.14,plate,0,an.y-.08,an.z-.06);fp.rotation.x=la;
+      between(cyl(.03,metal),V3(0,0,th.z),V3(0,th.y-.1,th.z));between(cyl(.03,metal),V3(0,0,an.z-.05),V3(0,an.y-.1,an.z-.05));box(.08,.04,Math.abs(an.z-th.z),metal,0,.02,(an.z+th.z)/2)}
   }
   // Brojevi na tijelu (isti brojevi kao u popisu).
   M.forEach((m,i)=>{const b=document.createElement('button');b.className='lab';b.textContent=i+1;b.style.background=CL[m[0]];b.setAttribute('aria-label',`${i+1}. ${m[1]}: otvori prozor`);b.addEventListener('click',()=>openM(i));view.appendChild(b);labs.push(b)});
@@ -297,7 +335,7 @@ function frame(t){
   uni.uAct.value=[0,...act.map((a,i)=>focus===i?1:a)];uni.uFocus.value=focus+1;
   // Kamera: s desne strane, iznad glave, pogled niz tijelo.
   camera.position.set(...CFG.kam.pos);camera.lookAt(...CFG.kam.look);camera.fov=CFG.kam.fov*Math.max(1,.62/camera.aspect);camera.updateProjectionMatrix();
-  const g=GR.clone().applyMatrix4(segs[5]),g2=mir(GR).applyMatrix4(segs[7]);eqUpd.forEach(f=>f(g,g2));
+  const g=GR.clone().applyMatrix4(segs[5]),g2=mir(GR).applyMatrix4(segs[7]);eqUpd.forEach(f=>f(g,g2,segs));
   renderer.setRenderTarget(null);renderer.render(scene,camera);
   const w=view.clientWidth,h=view.clientHeight,v=new THREE.Vector3();
   // Brojevi: pozicija na mišiću, pa razmicanje dok se ne prestanu preklapati.
@@ -336,7 +374,7 @@ const loop=now=>{requestAnimationFrame(loop);if(!ready||!visible||document.hidde
 btn();requestAnimationFrame(loop);
 init().catch(()=>{ld.textContent='3D model se nije učitao.'});
 </script>
-<script src="../assets/kosmos.js?v=2026112906"></script>
+<script src="../assets/kosmos.js?v=2026112907"></script>
 <script>/* Natrag: ako je došla s početne, vrati se tamo (s istom regijom). */
 {const n=document.getElementById('nazad'),r=document.referrer;try{const u=new URL(r);if(u.origin===location.origin&&u.pathname===new URL('../',location.href).pathname&&u.hash){n.href='../'+u.hash;n.lastChild.textContent=' Natrag'}}catch(e){}}</script>
 </body>

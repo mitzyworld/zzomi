@@ -5,7 +5,7 @@ import json, os, re
 
 ROOT = os.path.join(os.path.dirname(__file__), '..')
 BASE = open(os.path.join(ROOT, 'tools/sablon-vjezba.html'), encoding='utf-8').read()
-V = 'v=2026112906'
+V = 'v=2026112907'
 
 # ---------- Mišići ----------
 MIS = {
@@ -114,7 +114,217 @@ VJ = [
       sad=fly('← Vraćanje', '→ Spajanje', 'horizontalna abdukcija i abdukcija', 'horizontalna adukcija i adukcija')),
 ]
 
+
+# ---------- Mišići donjeg dijela tijela ----------
+MIS.update({
+ 'glutmax': (['Gluteus maximus', 'm. gluteus maximus', 'Veliki sjedni mišić'], '/gluteus maximus/i',
+   {'pog': 'back', 'g': 'Kukovi i stražnjica (gluteusi)', 'f': ['Ekstenzija kuka', 'Vanjska rotacija kuka'], 'o': ['Srednji sjedni mišić (m. gluteus medius)', 'Mali sjedni mišić (m. gluteus minimus)']}),
+ 'kvad': (['Kvadriceps', 'm. quadriceps femoris', 'Četveroglavi mišić natkoljenice'], '/rectus femoris|vastus/i',
+   {'pog': 'front', 'g': 'Prednja strana natkoljenice', 'dl': 'Četiri glave', 'd': ['m. rectus femoris', 'm. vastus lateralis', 'm. vastus medialis', 'm. vastus intermedius'],
+    'f': ['Sve četiri glave: ekstenzija koljena', 'Rectus femoris: i fleksija kuka'], 'o': []}),
+ 'loza': (['Stražnja loža', 'm. biceps femoris, m. semitendinosus, m. semimembranosus', 'Hamstrinzi'], '/biceps femoris|semitendinosus|semimembranosus/i',
+   {'pog': 'back', 'g': 'Stražnja strana natkoljenice', 'dl': 'Tri mišića', 'd': ['Dvoglavi mišić natkoljenice (m. biceps femoris)', 'Polutetivasti mišić (m. semitendinosus)', 'Poluopnasti mišić (m. semimembranosus)'],
+    'f': ['Fleksija koljena', 'Ekstenzija kuka'], 'o': []}),
+ 'addmag': (['Veliki aduktor', 'm. adductor magnus', 'Veliki primicač natkoljenice'], '/adductor magnus/i',
+   {'pog': 'back', 'g': 'Kukovi i stražnjica (aduktori)', 'f': ['Adukcija kuka', 'Stražnji dio: ekstenzija kuka'], 'o': ['Dugi primicač (m. adductor longus)', 'Kratki primicač (m. adductor brevis)', 'Češljasti mišić (m. pectineus)', 'Vitki mišić (m. gracilis)']}),
+ 'aduktori': (['Aduktori', 'm. adductor magnus, m. adductor longus, m. adductor brevis', 'Primicači natkoljenice'], '/adductor (magnus|longus|brevis)/i',
+   {'pog': 'front', 'g': 'Kukovi i stražnjica (aduktori)', 'dl': 'Mišići', 'd': ['Veliki primicač (m. adductor magnus)', 'Dugi primicač (m. adductor longus)', 'Kratki primicač (m. adductor brevis)'],
+    'f': ['Adukcija kuka (primicanje natkoljenice)', 'Veliki primicač: i ekstenzija kuka'], 'o': ['Češljasti mišić (m. pectineus)', 'Vitki mišić (m. gracilis)']}),
+ 'pecgra': (['Češljasti i vitki mišić', 'm. pectineus, m. gracilis', 'Pomoćni primicači'], '/pectineus|gracilis/i',
+   {'pog': 'front', 'g': 'Kukovi i stražnjica (aduktori)', 'dl': 'Mišići', 'd': ['Češljasti mišić (m. pectineus)', 'Vitki mišić (m. gracilis)'], 'f': ['Adukcija kuka', 'Češljasti: i fleksija kuka; vitki: i fleksija koljena'], 'o': ['Veliki, dugi i kratki primicač']}),
+ 'glutmed': (['Gluteus medius', 'm. gluteus medius', 'Srednji sjedni mišić'], '/gluteus medius/i',
+   {'pog': 'back', 'g': 'Kukovi i stražnjica (gluteusi)', 'f': ['Abdukcija kuka', 'Stabilizacija zdjelice, drži koljena u liniji stopala'], 'o': ['Veliki sjedni mišić (m. gluteus maximus)', 'Mali sjedni mišić (m. gluteus minimus)']}),
+ 'glutmedmin': (['Gluteus medius i minimus', 'm. gluteus medius, m. gluteus minimus', 'Srednji i mali sjedni mišić'], '/gluteus (medius|minimus)/i',
+   {'pog': 'back', 'g': 'Kukovi i stražnjica (gluteusi)', 'dl': 'Mišići', 'd': ['Srednji sjedni mišić (m. gluteus medius)', 'Mali sjedni mišić (m. gluteus minimus)'], 'f': ['Abdukcija kuka', 'Stabilizacija zdjelice'], 'o': ['Veliki sjedni mišić (m. gluteus maximus)']}),
+ 'erector': (['Uspravljač kralježnice', 'm. erector spinae', 'Duboki mišić leđa'], '/iliocostalis|longissimus|(^|\\s)spinalis/i',
+   {'pog': 'back', 'g': 'Donji dio leđa', 'dl': 'Tri stupca', 'd': ['m. iliocostalis (vanjski)', 'm. longissimus (srednji)', 'm. spinalis (unutarnji)'], 'f': ['Ekstenzija kralježnice', 'Drži leđa ravno (izometrijski)'], 'o': ['Četvrtasti slabinski mišić (m. quadratus lumborum)', 'Mnogorazdijeljeni mišić (m. multifidus)']}),
+ 'iliopsoas': (['Fleksori kuka', 'm. iliopsoas', 'Slabinsko-bočni mišić'], '/psoas major|iliacus/i',
+   {'pog': 'front', 'g': 'Kukovi i stražnjica (fleksor kuka)', 'dl': 'Dijelovi', 'd': ['Veliki slabinski mišić (m. psoas major)', 'Bočni mišić (m. iliacus)'], 'f': ['Fleksija kuka'], 'o': ['Ostali fleksori kuka: m. rectus femoris, m. sartorius']}),
+ 'latiss': (['Najširi leđni mišić', 'm. latissimus dorsi', 'Najširi leđni mišić'], '/latissimus dorsi/i',
+   {'pog': 'back', 'g': 'Leđa', 'f': ['Ekstenzija i adukcija ramena', 'U mrtvom dizanju drži šipku uz tijelo (izometrijski)'], 'o': ['Trapezasti mišić (m. trapezius)', 'Rombasti mišići (mm. rhomboidei)']}),
+})
+DOLJE = [[('Kuk', 'fleksija'), ('Koljeno', 'fleksija'), ('Gležanj', 'dorzalna fleksija')], [('Kuk', 'ekstenzija'), ('Koljeno', 'ekstenzija'), ('Gležanj', 'plantarna fleksija')]]
+def iskorak():
+    return [('ag', 'glutmax', ('ITE', 'koči fleksiju kuka'), ('ITK', 'ekstenzija kuka')),
+            ('si', 'kvad', ('ITE', 'koči fleksiju koljena'), ('ITK', 'ekstenzija koljena')),
+            ('si', 'loza', ('ITE', 'koči fleksiju kuka'), ('ITK', 'pomaže ekstenziji kuka')),
+            ('si', 'addmag', ('ITE', 'koči fleksiju kuka'), ('ITK', 'ekstenzija kuka')),
+            ('st', 'glutmed', ('IM', 'drži zdjelicu ravno i koljeno u liniji stopala'), ('IM', 'drži zdjelicu ravno i koljeno u liniji stopala')),
+            ('st', 'erector', ('IM', 'drži leđa ravno'), ('IM', 'drži leđa ravno')),
+            ('st', 'trbuh', ('IM', 'steže trup'), ('IM', 'steže trup')),
+            ('an', 'iliopsoas', ('–', 'opušten'), ('–', 'opušten'))], DOLJE, '↓ Spuštanje', '↑ Podizanje'
+def hinge(koljeno):
+    return [('ag', 'glutmax', ('ITE', 'koči fleksiju kuka'), ('ITK', 'ekstenzija kuka')),
+            ('ag', 'loza', ('ITE', 'koči fleksiju kuka (istezanje)'), ('ITK', 'ekstenzija kuka')),
+            ('si', 'addmag', ('ITE', 'koči fleksiju kuka'), ('ITK', 'ekstenzija kuka')),
+            ('st', 'erector', ('IM', 'drži leđa ravno'), ('IM', 'drži leđa ravno')),
+            ('st', 'latiss', ('IM', 'drži šipku uz tijelo'), ('IM', 'drži šipku uz tijelo')),
+            ('st', 'trbuh', ('IM', 'steže trup'), ('IM', 'steže trup')),
+            ('st', 'kvad', ('IM', 'drži koljena u istom kutu'), ('IM', 'drži koljena u istom kutu')),
+            ('an', 'iliopsoas', ('–', 'opušten'), ('–', 'opušten'))], \
+           [[('Kuk', 'fleksija'), ('Koljeno', koljeno)], [('Kuk', 'ekstenzija'), ('Koljeno', koljeno)]], '↓ Spuštanje', '↑ Podizanje'
+def sumo():
+    return [('ag', 'glutmax', ('ITE', 'koči fleksiju kuka'), ('ITK', 'ekstenzija kuka')),
+            ('ag', 'kvad', ('ITE', 'koči fleksiju koljena'), ('ITK', 'ekstenzija koljena')),
+            ('si', 'aduktori', ('ITE', 'koči fleksiju kuka'), ('ITK', 'ekstenzija kuka')),
+            ('si', 'loza', ('ITE', 'koči fleksiju kuka'), ('ITK', 'pomaže ekstenziji kuka')),
+            ('st', 'erector', ('IM', 'drži leđa ravno'), ('IM', 'drži leđa ravno')),
+            ('st', 'latiss', ('IM', 'drži šipku uz tijelo'), ('IM', 'drži šipku uz tijelo')),
+            ('st', 'trbuh', ('IM', 'steže trup'), ('IM', 'steže trup')),
+            ('an', 'iliopsoas', ('–', 'opušten'), ('–', 'opušten'))], \
+           [[('Kuk', 'fleksija'), ('Koljeno', 'fleksija')], [('Kuk', 'ekstenzija'), ('Koljeno', 'ekstenzija')]], '↓ Spuštanje', '↑ Podizanje'
+def kickback(koljeno_dn, koljeno_up):
+    return [('ag', 'glutmax', ('ITE', 'koči fleksiju kuka'), ('ITK', 'ekstenzija kuka')),
+            ('si', 'loza', ('ITE', 'koči fleksiju kuka'), ('ITK', 'pomaže ekstenziji kuka')),
+            ('si', 'addmag', ('ITE', 'koči fleksiju kuka'), ('ITK', 'pomaže ekstenziji kuka')),
+            ('st', 'glutmed', ('IM', 'na stojećoj nozi drži zdjelicu ravno'), ('IM', 'na stojećoj nozi drži zdjelicu ravno')),
+            ('st', 'erector', ('IM', 'drži leđa ravno'), ('IM', 'drži leđa ravno')),
+            ('st', 'trbuh', ('IM', 'steže trup, ne dopušta prognuće u slabinama'), ('IM', 'steže trup, ne dopušta prognuće u slabinama')),
+            ('an', 'iliopsoas', ('–', 'opušten'), ('–', 'opušten'))], \
+           [[('Kuk (radna noga)', 'fleksija'), ('Koljeno', koljeno_dn)], [('Kuk (radna noga)', 'ekstenzija'), ('Koljeno', koljeno_up)]], '← Vraćanje', '→ Potisak'
+def abdukcija():
+    return [('ag', 'glutmedmin', ('ITE', 'koči primicanje'), ('ITK', 'abdukcija kuka')),
+            ('si', 'glutmax', ('ITE', 'gornja vlakna koče primicanje'), ('ITK', 'gornja vlakna pomažu abdukciji')),
+            ('st', 'trbuh', ('IM', 'steže trup'), ('IM', 'steže trup')),
+            ('st', 'erector', ('IM', 'drži leđa uz naslon'), ('IM', 'drži leđa uz naslon')),
+            ('an', 'aduktori', ('–', 'opušteni'), ('–', 'opušteni'))], \
+           [[('Kuk', 'adukcija')], [('Kuk', 'abdukcija')]], '← Vraćanje', '→ Otvaranje'
+def addukcija():
+    return [('ag', 'aduktori', ('ITE', 'koče razmicanje'), ('ITK', 'adukcija kuka')),
+            ('si', 'pecgra', ('ITE', 'koče razmicanje'), ('ITK', 'pomažu adukciji')),
+            ('st', 'trbuh', ('IM', 'steže trup'), ('IM', 'steže trup')),
+            ('st', 'erector', ('IM', 'drži leđa uz naslon'), ('IM', 'drži leđa uz naslon')),
+            ('an', 'glutmedmin', ('–', 'opušteni'), ('–', 'opušteni'))], \
+           [[('Kuk', 'abdukcija')], [('Kuk', 'adukcija')]], '← Vraćanje', '→ Spajanje'
+def hiper():
+    return [('ag', 'glutmax', ('ITE', 'koči fleksiju kuka'), ('ITK', 'ekstenzija kuka')),
+            ('si', 'loza', ('ITE', 'koči fleksiju kuka'), ('ITK', 'ekstenzija kuka')),
+            ('si', 'addmag', ('ITE', 'koči fleksiju kuka'), ('ITK', 'ekstenzija kuka')),
+            ('st', 'erector', ('IM', 'drži leđa blago zaobljena (gluteus fokus)'), ('IM', 'drži leđa blago zaobljena (gluteus fokus)')),
+            ('st', 'trbuh', ('IM', 'steže trup'), ('IM', 'steže trup')),
+            ('an', 'iliopsoas', ('–', 'opušten'), ('–', 'opušten'))], \
+           [[('Kuk', 'fleksija')], [('Kuk', 'ekstenzija')]], '↓ Spuštanje', '↑ Podizanje'
+
+KAM_BOK = {'pos': [-2.5, 1.45, 2.1], 'look': [0, .72, .05], 'fov': 42}
+KAM_NOGE = {'pos': [-.9, 2.3, 1.9], 'look': [0, .5, .25], 'fov': 40}
+KAM_HIPER = {'pos': [-2.5, 1.35, .7], 'look': [0, .72, -.15], 'fov': 40}
+SMITH_RUKE = {'u': [-.8, -.45, -.4], 'f': [.5, .7, -.5]}
+DRZI = {'u': [-.12, -.5, .86], 'f': [-.05, -.15, .99]}
+KUK = dict(reg='kukovi', regn='Kukovi i stražnjica', ravan='sagitalna', os='frontalna (poprečna)')
+BSS = {'trup': [18, 38], 'kuk': [[0, .78, 0], [0, .5, -.03]], 'noge': {'d': {'ik': [-.1, .072, .36]}, 'l': {'ik': [.1, .47, -.58], 'stop': 72}}}
+VJ += [
+ dict(slug='bugarski-iskorak-glute', br=2, naziv='Bugarski iskorak (glute fokus)', en='Bulgarian split squat, glute focus', **KUK,
+      opis='Stražnje stopalo na klupi, bučice u rukama; trup nagnut naprijed i potkoljenica prednje noge što okomitija, tako da više radi gluteus.',
+      tijelo=BSS, ruke='visi', kam=KAM_BOK, oprema=[['klupa_iza', -.62], 'bucice'], sad=iskorak()),
+ dict(slug='bugarski-smith', br=3, naziv='Bugarski split čučanj na Smith spravi', en='Smith machine Bulgarian split squat', **KUK,
+      opis='Šipka Smith sprave na gornjem dijelu leđa, stražnje stopalo na klupi; trup blago nagnut naprijed (gluteus bias).',
+      tijelo={**BSS, 'trup': [24, 30]}, ruke=SMITH_RUKE, kam=KAM_BOK, oprema=[['klupa_iza', -.62], 'smith_ledja'], sad=iskorak()),
+ dict(slug='iskorak-unatrag-smith', br=4, naziv='Iskorak unatrag na Smith spravi', en='Smith machine reverse lunge', **KUK,
+      opis='Šipka Smith sprave na leđima; korak unatrag dok prednja noga nosi težinu, trup blago nagnut naprijed (gluteus fokus).',
+      tijelo={'trup': [8, 26], 'kuk': [[0, .86, .02], [0, .5, -.1]], 'noge': {'d': {'ik': [-.1, .072, .2]}, 'l': {'ik': [[.1, .072, .02], [.1, .14, -.62]], 'stop': [0, 55]}}},
+      ruke=SMITH_RUKE, kam=KAM_BOK, oprema=['smith_ledja'], sad=iskorak()),
+ dict(slug='rdl', br=5, naziv='Rumunjsko mrtvo dizanje (RDL)', en='Romanian deadlift', **KUK,
+      opis='Slobodna šipka u rukama; kukovi idu unatrag (hip hinge), koljena blago savijena i mirna, leđa ravna, šipka klizi uz noge.',
+      tijelo={'trup': [4, 78], 'kuk': [[0, .87, 0], [0, .82, -.17]], 'noge': {'d': {'ik': [-.12, .072, 0]}, 'l': {'ik': [.12, .072, 0]}}},
+      ruke='visi', kam=KAM_BOK, oprema=['sipka_slobodna'], sad=hinge('blago savijeno, miruje')),
+ dict(slug='stiff-deadlift', br=7, naziv='Stiff deadlift', en='stiff-legged deadlift', **KUK,
+      opis='Slobodna šipka; koljena gotovo ispružena cijelo vrijeme, pokret samo iz kuka, šipka se spušta niže nego kod RDL-a.',
+      tijelo={'trup': [4, 95], 'kuk': [[0, .875, 0], [0, .85, -.1]], 'noge': {'d': {'ik': [-.12, .072, 0]}, 'l': {'ik': [.12, .072, 0]}}},
+      ruke='visi', kam=KAM_BOK, oprema=['sipka_slobodna'], sad=hinge('gotovo ispruženo, miruje')),
+ dict(slug='sumo-deadlift', br=8, naziv='Sumo deadlift', en='sumo deadlift', **KUK,
+      opis='Široki stav, stopala i koljena okrenuta prema van, hvat unutar koljena; trup uspravniji nego kod klasičnog mrtvog dizanja.',
+      tijelo={'trup': [5, 40], 'kuk': [[0, .84, 0], [0, .52, -.15]], 'noge': {'d': {'ik': [-.36, .072, 0], 'pol': [-.6, 0, .8]}, 'l': {'ik': [.36, .072, 0], 'pol': [-.6, 0, .8]}}},
+      ruke='visi', kam={'pos': [-1.9, 1.4, 2.0], 'look': [0, .7, -.05], 'fov': 40}, oprema=['sipka_slobodna'], sad=sumo()),
+ dict(slug='glute-kickback-sprava', br=11, naziv='Glute kickback na spravi', en='machine glute kickback', **KUK,
+      opis='Prsa na jastuku sprave, ruke na ručkama; radna noga gura platformu unatrag, zdjelica ostaje ravna, bez prognuća u slabinama.',
+      tijelo={'trup': 40, 'kuk': [0, .84, -.05], 'noge': {'d': {'a': [[25, -55], [50, 25], [50, 20]]}, 'l': {'ik': [.1, .072, .12]}}},
+      ruke=DRZI, kam=KAM_BOK, oprema=['kickback'], sad=kickback('fleksija', 'ekstenzija')),
+ dict(slug='addukcija-sprava', br=15, naziv='Addukcija na spravi', en='hip adduction machine', **{**KUK, 'ravan': 'frontalna (zbog sjedenja pokret ide vodoravno)', 'os': 'sagitalna'},
+      opis='Sjedeći, leđa uz naslon, jastuci s unutarnje strane koljena; noge se primiču iz raširenog položaja.',
+      tijelo={'trup': -8, 'kuk': [0, .5, 0], 'noge': {'d': {'a': [-88, 2, 0], 'abd': [0, 48], 'os': 'y'}, 'l': {'a': [-88, 2, 0], 'abd': [0, 48], 'os': 'y'}}},
+      ruke={'u': [-.25, -.95, .1], 'f': [-.05, -.4, .9]}, kam=KAM_NOGE, oprema=['sjedalo', ['noge_jastuci', 'unutra']], sad=addukcija()),
+ dict(slug='abdukcija-sprava', br=16, naziv='Abdukcija na spravi', en='hip abduction machine', **{**KUK, 'ravan': 'frontalna (zbog sjedenja pokret ide vodoravno)', 'os': 'sagitalna'},
+      opis='Sjedeći, leđa uz naslon, jastuci s vanjske strane koljena; noge se razmiču prema van.',
+      tijelo={'trup': -8, 'kuk': [0, .5, 0], 'noge': {'d': {'a': [-88, 2, 0], 'abd': [48, 0], 'os': 'y'}, 'l': {'a': [-88, 2, 0], 'abd': [48, 0], 'os': 'y'}}},
+      ruke={'u': [-.25, -.95, .1], 'f': [-.05, -.4, .9]}, kam=KAM_NOGE, oprema=['sjedalo', ['noge_jastuci', 'van']], sad=abdukcija()),
+ dict(slug='cable-kickback', br=17, naziv='Cable kickback', en='cable glute kickback', **KUK,
+      opis='Manžeta sajle oko gležnja, ruke na stupu; radna noga ide unatrag, stopalo blago okrenuto prema van (vanjska rotacija kuka) da gluteus radi jače.',
+      tijelo={'trup': 15, 'kuk': [0, .86, 0], 'noge': {'d': {'a': [[30, -8], [38, 2], [25, 0]]}, 'l': {'ik': [.1, .072, .05]}}},
+      ruke=DRZI, kam=KAM_BOK, oprema=[['sajla_gleznja', [-.1, .12, .75]]], sad=kickback('blago savijeno, miruje', 'blago savijeno, miruje')),
+ dict(slug='hiperekstenzija-glute', br=21, naziv='Hiperekstenzija, gluteus fokus', en='45° back extension, glute focus', **KUK,
+      opis='Klupa za hiperekstenziju (45°), rub jastuka ispod kukova, stopala okrenuta prema van; gornja leđa blago zaobljena da pokret ide iz kuka.',
+      tijelo={'trup': [45, 130], 'kuk': [0, .98, 0], 'noge': {'d': {'a': [45, 45, 45]}, 'l': {'a': [45, 45, 45]}}},
+      ruke={'u': [.35, -.4, .85], 'f': [.9, .35, .25]}, kam=KAM_HIPER, oprema=['hiper'], sad=hiper()),
+]
+
 def js(o): return json.dumps(o, ensure_ascii=False)
+
+ENGINE = r'''// Segmenti: 0/1/2 desno stopalo/potkoljenica/natkoljenica, 3 trup, 4/5 desna nadlaktica/podlaktica, 6/7 lijeva, 8/9/10 lijevo stopalo/potkoljenica/natkoljenica.
+const NSEG=11;
+function weights(x,y){const L=x<0?[0,1,2]:[8,9,10];
+  if(y<.1)return[L[0],L[1],ss(.055,.1,y)];
+  if(y<.5)return[L[1],L[2],ss(.42,.5,y)];
+  return[L[2],3,ss(.84,.97,y)];
+}
+// Ruke: nadlaktica i podlaktica prepoznaju se po imenu; mišići preko lakta i ramena se blago miješaju.
+const UPPER=/deltoid|biceps brachii|triceps brachii|(^|\s)brachialis|coracobrachialis/i;
+const FORE=/brachioradialis|anconeus|supinator|pronator|carpi|palmaris longus|extensor (indicis|digiti)|abductor pollicis longus/i;
+const UPPER_K=/humerus/i,FORE_K=/radius|ulna|scaphoid|lunate|triquetr|pisiform|trapezium|trapezoid|capitate|hamate|metacarpal|finger|thumb|hand/i;
+function armW(n,x,y,bone){
+  const U=x<0?4:6,F=U+1,ax=Math.abs(x);
+  if(bone){if(UPPER_K.test(n))return[U,U,0];if(FORE_K.test(n)&&y>.55)return[F,F,0];return null}
+  if(/deltoid/i.test(n))return[3,U,ss(.12,.19,ax)];
+  if(/pectoralis major/i.test(n))return[3,U,ss(.13,.2,ax)*.9];
+  if(/latissimus|teres major/i.test(n)&&y>1.12)return[3,U,ss(.14,.2,ax)*.8];
+  if(UPPER.test(n)||FORE.test(n))return[U,F,1-ss(1.06,1.16,y)];
+  return null;
+}
+// Postavke vježbe (položaj tijela, put ruku i nogu, kamera, oprema): tools/gen-vjezbe.py.
+// Vrijednost [a,b] znači: a u položaju t=0, b u položaju t=1 (između se glatko mijenja).
+const CFG=__CFG__;
+const D=Math.PI/180;
+const num=(p,t)=>Array.isArray(p)?p[0]+(p[1]-p[0])*t:p;
+const vec=(p,t)=>Array.isArray(p[0])?V3(...p[0]).lerp(V3(...p[1]),t):V3(...p);
+const H0=V3(0,.885,-.02),HR=V3(-.09,.885,-.02),KR=V3(-.09,.458,-.015),AR=V3(-.085,.072,-.02);
+const mir=v=>V3(-v.x,v.y,v.z);
+const qx=a=>new THREE.Quaternion().setFromAxisAngle(V3(1,0,0),a);
+const qax=(ax,a)=>new THREE.Quaternion().setFromAxisAngle(ax==='y'?V3(0,1,0):V3(0,0,1),a);
+const place=(q,rest,w)=>new THREE.Matrix4().makeTranslation(w.x,w.y,w.z).multiply(new THREE.Matrix4().makeRotationFromQuaternion(q)).multiply(new THREE.Matrix4().makeTranslation(-rest.x,-rest.y,-rest.z));
+// Trup: nagib oko poprečne osi (0 uspravno, + naprijed, -90 leži na leđima), središte kuka u zadanoj točki.
+const torso=t=>place(qx(num(CFG.trup,t)*D),H0,vec(CFG.kuk,t));
+const restU=EL.clone().sub(SH).normalize(),restF=WR.clone().sub(EL).normalize();
+function armMats(t,left,a){
+  const m=v=>left?mir(v):v.clone(),s=m(SH),e=m(EL);let u,f;
+  if(CFG.ruke==='visi'){u=V3(-.1,-Math.cos(a),Math.sin(a)).normalize();f=V3(-.03,-Math.cos(a),Math.sin(a)+.1).normalize()}
+  else{const L=p=>Array.isArray(p[0])?V3(...p[0]).normalize().lerp(V3(...p[1]).normalize(),t).normalize():V3(...p).normalize();u=L(CFG.ruke.u);f=L(CFG.ruke.f)}
+  const du=m(u),df=m(f);
+  const U=place(new THREE.Quaternion().setFromUnitVectors(m(restU),du),s,s);
+  const e2=e.clone().applyMatrix4(U);
+  const F=place(new THREE.Quaternion().setFromUnitVectors(m(restF),df),e,e2);
+  return[U,F];
+}
+// Noga: zadani kutovi (natkoljenica, potkoljenica, stopalo u prostoru; + odmicanje) ili stopalo na mjestu (koljeno se izračuna).
+function leg(t,side,Mt){
+  const c=CFG.noge,s=side?c.l:c.d,mr=v=>side?mir(v):v.clone();
+  const hR=mr(HR),kR=mr(KR),aR=mr(AR),P=hR.clone().applyMatrix4(Mt);let dT,dS,qF;
+  if(s.ik){const A=vec(s.ik,t),a=.427,b=.386;const e=A.clone().sub(P);const d=Math.min(Math.max(e.length(),.05),a+b-.002);e.normalize();
+    const ca=(a*a+d*d-b*b)/(2*a*d),sa=Math.sqrt(Math.max(0,1-ca*ca)),n=V3(...(s.pol||[0,0,1]));if(side)n.x=-n.x;
+    const m=n.sub(e.clone().multiplyScalar(n.dot(e))).normalize();dT=e.clone().multiplyScalar(ca).add(m.multiplyScalar(sa));
+    const K=P.clone().add(dT.clone().multiplyScalar(a));dS=A.clone().sub(K).normalize();qF=qx(num(s.stop||0,t)*D)}
+  else{const qa=qax(s.os||'z',num(s.abd||0,t)*D*(side?1:-1)),dir=th=>V3(0,-Math.cos(th),-Math.sin(th)).applyQuaternion(qa);
+    dT=dir(num(s.a[0],t)*D);dS=dir(num(s.a[1],t)*D);qF=qa.clone().multiply(qx(num(s.a[2],t)*D))}
+  const MT=place(new THREE.Quaternion().setFromUnitVectors(kR.clone().sub(hR).normalize(),dT),hR,P);
+  const MS=place(new THREE.Quaternion().setFromUnitVectors(aR.clone().sub(kR).normalize(),dS),kR,kR.clone().applyMatrix4(MT));
+  const MF=place(qF,aR,aR.clone().applyMatrix4(MS));
+  return[MF,MS,MT];
+}
+const G=torso(0);
+const STAND=Array.from({length:NSEG},()=>new THREE.Matrix4());
+function pose(t){
+  const a=num(CFG.trup,t)*D,Mt=torso(t),[UR,FR]=armMats(t,false,a),[UL,FL]=armMats(t,true,a),R=leg(t,0,Mt),L=leg(t,1,Mt);
+  return[R[0],R[1],R[2],Mt,Mt.clone().multiply(UR),Mt.clone().multiply(FR),Mt.clone().multiply(UL),Mt.clone().multiply(FL),L[0],L[1],L[2]];
+}
+'''
 
 def build(v):
     s = BASE
@@ -137,21 +347,18 @@ def build(v):
     between('const M=[', 'const stage=', f"const M={js(M)};\nconst SIDES={js(SIDES)};\n")
     between('const INF=[', 'const esc=', f"const INF={js([MIS[k][2] for _, k, _, _ in mis])};\n")
     between('const MRE=[', '// Zglobovi u mirovanju', 'const MRE=[' + ','.join(MIS[k][1] for _, k, _, _ in mis) + '];\n')
-    cfg = {'trup': v['tijelo']['trup'], 'kuk': v['tijelo']['kuk'], 'noge': v['tijelo']['noge'], 'ruke': v['ruke'], 'kam': v['kam'], 'oprema': v['oprema']}
-    between('// Položaj na klupi:', 'const restU=',
-        f"// Postavke vježbe (položaj tijela, put ruku, kamera, oprema): tools/gen-vjezbe.py.\nconst CFG={js(cfg)};\n"
-        "// Tijelo: zakret trupa oko osi x, kuk postavljen na zadanu točku.\n"
-        "const G=(()=>{const a=CFG.trup*Math.PI/180,c=Math.cos(a),s=Math.sin(a),hy=.885*c+.02*s,hz=.885*s-.02*c;"
-        "return new THREE.Matrix4().makeTranslation(CFG.kuk[0],CFG.kuk[1]-hy,CFG.kuk[2]-hz).multiply(new THREE.Matrix4().makeRotationX(a))})();\n")
-    sub("  const u=V3(-.05,-.12,.99).normalize().lerp(V3(-.88,-.32,-.35).normalize(),t).normalize(),f=V3(-.04,-.1,.99).normalize().lerp(V3(.08,-.04,1).normalize(),t).normalize();",
-        "  const L=(p)=>V3(...p[0]).normalize().lerp(V3(...p[1]).normalize(),t).normalize(),u=L(CFG.ruke.u),f=L(CFG.ruke.f);")
-    sub("  const D=Math.PI/180,ft=15*D,fs=105*D,ff=90*D;",
-        "  // Noge: kut natkoljenice, potkoljenice i stopala u prostoru, preračunat u kut prema trupu.\n  const D=Math.PI/180,ft=(CFG.noge[0]-CFG.trup)*D,fs=(CFG.noge[1]-CFG.trup)*D,ff=(CFG.noge[2]-CFG.trup)*D;")
+    noge = v['tijelo']['noge']
+    if isinstance(noge, list): noge = {'d': {'a': noge}, 'l': {'a': noge}}
+    cfg = {'trup': v['tijelo']['trup'], 'kuk': v['tijelo']['kuk'], 'noge': noge, 'ruke': v['ruke'], 'kam': v['kam'], 'oprema': v['oprema']}
+    between('// Segmenti: 0 stopalo', 'const VERT=', ENGINE.replace('__CFG__', js(cfg)))
+    sub('const VERT=`uniform mat4 uSeg[8];', 'const VERT=`uniform mat4 uSeg[11];')
+    sub('<a class="nazad" id="nazad" href="../#prsa"><span aria-hidden="true">←</span> Prsa</a>',
+        f'<a class="nazad" id="nazad" href="../#{v.get("reg","prsa")}"><span aria-hidden="true">←</span> {v.get("regn","Prsa")}</a>')
     between('  box(.3,.06,1.15,pad,0,.41,-.05);', '  // Brojevi na tijelu', OPREMA)
     sub("  camera.position.set(-1.85,1.85,-2.05);camera.lookAt(-.05,.62,.05);camera.fov=33*Math.max(1,.62/camera.aspect);camera.updateProjectionMatrix();\n"
         "  const g=GR.clone().applyMatrix4(segs[5]),g2=mir(GR).applyMatrix4(segs[7]);bells[0].position.copy(g);bells[1].position.copy(g2);",
         "  camera.position.set(...CFG.kam.pos);camera.lookAt(...CFG.kam.look);camera.fov=CFG.kam.fov*Math.max(1,.62/camera.aspect);camera.updateProjectionMatrix();\n"
-        "  const g=GR.clone().applyMatrix4(segs[5]),g2=mir(GR).applyMatrix4(segs[7]);eqUpd.forEach(f=>f(g,g2));")
+        "  const g=GR.clone().applyMatrix4(segs[5]),g2=mir(GR).applyMatrix4(segs[7]);eqUpd.forEach(f=>f(g,g2,segs));")
     sub("  const act=[.55+.45*t,.5+.4*t,.45+.4*t,.6,.6,.55,.15];",
         "  const act=M.map(m=>({ag:.55+.45*t,si:.45+.4*t,st:.6,an:.15})[m[0]]);")
     sub("const OFF=[[6,-16],[-24,-6],[14,8],[-26,10],[-30,26],[10,-12],[4,30]];",
@@ -168,7 +375,7 @@ def build(v):
     open(os.path.join(ROOT, v['slug'], 'index.html'), 'w', encoding='utf-8').write(s)
 
 # Oprema: klupa / sjedalo, bučice, šipka sa Smith vodilicama, poluge sprave, sajle. Jednostavni oblici, prigušene boje.
-OPREMA = r"""  const W=p=>V3(...p).applyMatrix4(G),A=CFG.trup*Math.PI/180,mir3=p=>[-p[0],p[1],p[2]];
+OPREMA = r"""  const W=p=>V3(...p).applyMatrix4(G),A=num(CFG.trup,0)*D,mir3=p=>[-p[0],p[1],p[2]],S0=pose(0);
   const cyl=(r,mat)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,1,14),mat);scene.add(o);props.push(o);return o};
   const between=(o,a,b)=>{const d=b.clone().sub(a);o.position.copy(a).add(b).multiplyScalar(.5);o.scale.set(1,Math.max(d.length(),1e-4),1);o.quaternion.setFromUnitVectors(V3(0,1,0),d.normalize())};
   const post=(p,h)=>{box(.06,h,.06,metal,p.x,h/2,p.z);box(.36,.03,.06,metal,p.x,.015,p.z)};
@@ -176,7 +383,7 @@ OPREMA = r"""  const W=p=>V3(...p).applyMatrix4(G),A=CFG.trup*Math.PI/180,mir3=p
   const hip=W([0,.885,-.02]);
   for(const e of CFG.oprema){const [k,arg]=Array.isArray(e)?e:[e];
     if(k==='klupa'){
-      if(CFG.trup<=-85){const b=box(.3,1.25,.06,pad,0,0,0);b.position.copy(W([0,1.05,-.16]));b.rotation.x=A;post(W([0,.6,-.16]),W([0,.6,-.16]).y-.03);post(W([0,1.5,-.16]),W([0,1.5,-.16]).y-.03)}
+      if(num(CFG.trup,0)<=-85){const b=box(.3,1.25,.06,pad,0,0,0);b.position.copy(W([0,1.05,-.16]));b.rotation.x=A;post(W([0,.6,-.16]),W([0,.6,-.16]).y-.03);post(W([0,1.5,-.16]),W([0,1.5,-.16]).y-.03)}
       else{const b=box(.3,.8,.06,pad,0,0,0);b.position.copy(W([0,1.3,-.16]));b.rotation.x=A;
         const st=box(.3,.06,.4,pad,hip.x,hip.y-.12,hip.z+.1);post(V3(0,0,hip.z+.1),hip.y-.15);
         const lo=W([0,1.0,-.2]);box(.06,.06,Math.abs(lo.z-hip.z),metal,0,.35,(lo.z+hip.z)/2);post(W([0,1.25,-.2]),W([0,1.25,-.2]).y-.05)}}
@@ -194,6 +401,27 @@ OPREMA = r"""  const W=p=>V3(...p).applyMatrix4(G),A=CFG.trup*Math.PI/180,mir3=p
     if(k==='sajle'){for(let i=0;i<2;i++){const p=V3(...(i?mir3(arg):arg)),c=cyl(.004,new THREE.MeshBasicMaterial({color:0x9fb4ff,transparent:true,opacity:.7})),hd=cyl(.018,metal);
       box(.1,p.y+.12,.1,metal,p.x+(i?.06:-.06),(p.y+.12)/2,p.z);const pu=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.03,20),plate);pu.rotation.z=Math.PI/2;pu.position.copy(p);scene.add(pu);props.push(pu);
       eqUpd.push((a,b)=>{const g=i?b:a;between(c,p,g);between(hd,g.clone().add(V3(0,-.06,0)),g.clone().add(V3(0,.06,0)))})}}
+    if(k==='sipka_slobodna'){const bar=cyl(.014,metal),pl=[0,1].map(()=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.05,28),plate);p.rotation.z=Math.PI/2;scene.add(p);props.push(p);return p});
+      eqUpd.push((a,b)=>{const m=a.clone().add(b).multiplyScalar(.5);between(bar,V3(-.8,m.y,m.z),V3(.8,m.y,m.z));pl[0].position.set(-.66,m.y,m.z);pl[1].position.set(.66,m.y,m.z)})}
+    if(k==='smith_ledja'){const bar=cyl(.014,metal),pl=[0,1].map(()=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.04,24),plate);p.rotation.z=Math.PI/2;scene.add(p);props.push(p);return p});
+      const r=[cyl(.02,metal),cyl(.02,metal)];let z0=null;
+      eqUpd.push((a,b,S)=>{const m=V3(0,1.43,-.13).applyMatrix4(S[3]);between(bar,V3(-.7,m.y,m.z),V3(.7,m.y,m.z));pl[0].position.set(-.6,m.y,m.z);pl[1].position.set(.6,m.y,m.z);
+        if(z0===null)z0=m.z;r.forEach((o,i)=>between(o,V3(i?.68:-.68,0,z0),V3(i?.68:-.68,2.1,z0)))})}
+    if(k==='klupa_iza'){box(.42,.42,.34,pad,0,.21,arg);post(V3(0,0,arg),.01)}
+    if(k==='kickback'){const cp=box(.34,.42,.08,pad,0,0,0);cp.position.copy(W([0,1.2,.2]));cp.rotation.x=A;box(.08,cp.position.y,.08,metal,0,cp.position.y/2,cp.position.z+.12);
+      const hd=box(.5,.03,.03,metal,0,0,0);hd.position.copy(W([0,1.0,.42]));
+      const fp=box(.16,.03,.28,plate,0,0,0),rod=cyl(.02,metal),pv=V3(-.1,.62,-.05);
+      eqUpd.push((a,b,S)=>{fp.position.copy(V3(-.085,.0,.04).applyMatrix4(S[0]));fp.quaternion.setFromRotationMatrix(S[0]);between(rod,pv,fp.position)})}
+    if(k==='sajla_gleznja'){const p=V3(...arg),c=cyl(.004,new THREE.MeshBasicMaterial({color:0x9fb4ff,transparent:true,opacity:.7})),cf=cyl(.05,plate);
+      box(.12,1.9,.12,metal,p.x,.95,p.z+.08);const pu=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.03,20),plate);pu.rotation.z=Math.PI/2;pu.position.copy(p);scene.add(pu);props.push(pu);
+      eqUpd.push((a,b,S)=>{const an=AR.clone().applyMatrix4(S[0]).add(V3(0,.04,0));between(c,p,an);between(cf,an.clone().add(V3(0,-.03,0)),an.clone().add(V3(0,.03,0)))})}
+    if(k==='noge_jastuci'){for(let i=0;i<2;i++){const pd=box(.05,.17,.26,pad,0,0,0),rod=cyl(.018,metal),sx=(i?1:-1)*(arg==='van'?1:-1);
+      eqUpd.push((a,b,S)=>{const kn=(i?mir(KR):KR.clone()).applyMatrix4(S[i?10:2]),th=(i?mir(HR):HR.clone()).applyMatrix4(S[i?10:2]);const mid=kn.clone().lerp(th,.25);
+        const dir=kn.clone().sub(th).normalize(),side=V3(0,1,0).cross(dir).normalize().multiplyScalar(-sx*(i?-1:1));
+        pd.position.copy(mid.clone().add(side.multiplyScalar(.09)));pd.rotation.y=Math.atan2(dir.x,dir.z);between(rod,pd.position,V3(pd.position.x*.4,.25,hip.z+.05))})}}
+    if(k==='hiper'){const th=V3(-.09,.7,.1).applyMatrix4(S0[2]),an=AR.clone().applyMatrix4(S0[0]),la=num(CFG.noge.d.a[0],0)*D;
+      const tp=box(.42,.1,.34,pad,0,th.y-.06,th.z+.02);tp.rotation.x=la;const fp=box(.4,.04,.14,plate,0,an.y-.08,an.z-.06);fp.rotation.x=la;
+      between(cyl(.03,metal),V3(0,0,th.z),V3(0,th.y-.1,th.z));between(cyl(.03,metal),V3(0,0,an.z-.05),V3(0,an.y-.1,an.z-.05));box(.08,.04,Math.abs(an.z-th.z),metal,0,.02,(an.z+th.z)/2)}
   }
 """
 
