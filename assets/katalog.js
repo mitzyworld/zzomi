@@ -74,7 +74,7 @@ const VJEZBE = [
   { br: 43, naziv: 'Potisak na spravi (chest press / konvergentni)', reg: ['prsa'] },
   { br: 44, naziv: 'Pec Deck (Machine Fly)', reg: ['prsa'] },
   { br: 45, naziv: 'Kosi potisak s bučicama (Incline dumbbell press)', reg: ['prsa'] },
-  { br: 46, naziv: 'Ravni potisak s bučicama', reg: ['prsa'] },
+  { br: 46, naziv: 'Ravni potisak s bučicama', url: 'ravni-potisak/', slika: 'assets/vjezbe/ravni-potisak.jpg', reg: ['prsa'] },
   { br: 47, naziv: 'Kosi fly s bučicama (Incline dumbbell fly)', reg: ['prsa'] },
   { br: 48, naziv: 'Ravni fly s bučicama', reg: ['prsa'] },
   { br: 49, naziv: 'Cable crossover / fly (križanje sajli)', reg: ['prsa'] },
