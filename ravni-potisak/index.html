@@ -78,8 +78,6 @@ h1{margin-bottom:2px}
 .it:hover .what,.it:focus-visible .what,.it.on .what{display:inline}
 .it:hover .l,.it:focus-visible .l,.it.on .l{display:block}
 .it:hover,.it.on{background:rgba(255,255,255,.04)}
-.L,.R{transition:opacity .45s}
-.stage.dn .R:not(.fig),.stage.up .L:not(.fig){opacity:.38}
 .hd{font-size:clamp(14px,1.8vw,19px)!important;letter-spacing:.04em}
 </style>
 <link rel="stylesheet" href="../assets/vjezba.css?v=2026112904">
@@ -311,9 +309,7 @@ function resize(){if(!ready)return;const w=view.clientWidth,h=view.clientHeight;
 addEventListener('resize',resize);
 // Pomak broja od središta mišića (px, smjer na zaslonu), da se brojevi ne preklapaju.
 const OFF=[[6,-16],[-24,-6],[14,8],[-26,10],[-30,26],[10,-12],[4,30]];
-let lastT=0;
 function frame(t){
-  if(Math.abs(t-lastT)>1e-4){const dn=t>lastT;stage.classList.toggle('dn',dn);stage.classList.toggle('up',!dn)}lastT=t;
   cur=t;const segs=pose(t);uni.uSeg.value=segs;
   const act=[.55+.45*t,.5+.4*t,.45+.4*t,.6,.6,.55,.15];
   // U fokusu: ostali mišići postaju prozirni da se vidi i duboki mišić.
