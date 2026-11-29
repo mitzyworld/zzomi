@@ -47,3 +47,8 @@ h1{margin-bottom:2px}
 .it:hover .d,.it:focus-visible .d,.it.on .d{display:block}
 .it:hover,.it.on{background:rgba(255,255,255,.04)}
 .hd{font-size:clamp(14px,1.8vw,19px)!important;letter-spacing:.04em}
+
+/* Način "solo" (#solo u linku): samo figura preko cijelog prozora, za izradu slika za kockice. */
+body.solo{overflow:hidden}
+body.solo .view{position:fixed;inset:0;width:100vw;height:100vh;max-height:none;border-radius:0;border:0;z-index:99}
+body.solo .ctl,body.solo .lab,body.solo #kosmos{display:none}

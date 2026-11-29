@@ -5,8 +5,12 @@ Interaktivna skripta za učenje mišića po vježbama u teretani. Svaka vježba 
 
 ## Struktura
 
-- `cucanj/index.html` – gotov šablon za čučanj (squat). Po njemu se rade sve ostale vježbe.
-- `cucanj/img/` – slike mišića za prozore (popup).
+- `cucanj/index.html` – čučanj (prva vježba, napravljena ručno).
+- Ostale vježbe (npr. `ravni-potisak/`, `pec-deck/`) generira `tools/gen-vjezbe.py` iz šablona `tools/sablon-vjezba.html`:
+  za novu vježbu dodaj zapis u `VJ` (tekst, mišići po ulogama, položaj tijela, put ruku, oprema, kamera) i pokreni
+  `python3 tools/gen-vjezbe.py`. Slika za kockicu: stranica s `#t=0.35&solo=1&bez=1`, spremljena u `assets/vjezbe/`,
+  pa u `assets/katalog.js` dodati `url` i `slika`.
+- `assets/` – katalog vježbi i regija, mišići po regijama, 3D model tijela, zajednički stil stranica vježbi.
 - `materijali/` – ovdje stavi PDF module s tečaja (Modul 3, 4, 5). Modul 5, Dio B je katalog od 60 vježbi
   i tablica najčešćih pogrešaka; skripta prati njihov redoslijed, skupine i nazive.
 
