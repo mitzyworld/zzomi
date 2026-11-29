@@ -63,6 +63,8 @@ body.mopen .top,body.mopen .panel,body.mopen .hint{opacity:0;pointer-events:none
 .mc figcaption{padding:10px 12px 12px;border-top:2px solid currentColor}
 .mc figcaption b{display:block;color:var(--ink);font-weight:600;font-size:15px;line-height:1.25}
 .mc figcaption i{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.mc img.ext{object-fit:contain;background:#f4efe6}
+.mc .izv{display:block;font-size:10.5px;color:var(--mut);margin-top:5px;opacity:.8}
 .mc .pod{display:block;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:currentColor;margin-bottom:3px}
 .mc.na figcaption{border-top-color:var(--line)}
 .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(170px,42vw),1fr));gap:12px}
@@ -156,8 +158,8 @@ function renderModal() {
   const g = SKUPINE[sel - 1], subs = MISICI[g.id] || [], nM = subs.reduce((a, s) => a + s.misici.length, 0);
   let h = `<header class="mh"><h2 id="mh" style="color:${g.boja}">${g.naziv}</h2><p class="fn"><b>Primarne funkcije:</b> ${g.funkcije}</p></header>`;
   h += `<section><h3>Mišići <small>${nM}</small></h3><div class="mgrid">` + subs.flatMap(s => s.misici.map(m => `<figure class="mc${m.id ? '' : ' na'}" style="color:${g.boja}">` +
-      (m.id ? `<img data-m="${m.id}" alt="${m.hr} (${m.lat}) na 3D modelu tijela">` : '<span class="ph">Nije u 3D modelu</span>') +
-      `<figcaption>${s.pod ? `<span class="pod">${s.pod}</span>` : ''}<b>${m.hr}</b><i>${m.lat}</i></figcaption></figure>`)).join('') + '</div></section>';
+      (m.id ? `<img data-m="${m.id}" alt="${m.hr} (${m.lat}) na 3D modelu tijela">` : m.slika ? `<img class="ext" src="${m.slika}" alt="${m.hr} (${m.lat})" loading="lazy">` : '<span class="ph">Nema slike</span>') +
+      `<figcaption>${s.pod ? `<span class="pod">${s.pod}</span>` : ''}<b>${m.hr}</b><i>${m.lat}</i>${m.izvor ? `<span class="izv">Slika: ${m.izvor}</span>` : ''}</figcaption></figure>`)).join('') + '</div></section>';
   h += `<section><h3>Vježbe <small>${g.vjezbe.length}</small></h3>` + (g.vjezbe.length ? '<div class="vgrid">' + g.vjezbe.map(v => {
     const inner = `<span class="vimg">${v.slika ? `<img src="${v.slika}" alt="${v.naziv}">` : `<span class="vnr">${v.br}</span><span class="soon">skica uskoro</span>`}</span>` +
       `<span class="vt"><span class="vb">${v.br ? 'Vježba ' + v.br : 'Vježba'}</span><b>${v.naziv}</b></span>`;

@@ -17,7 +17,7 @@ const REG = [
     funkcije: 'Fleksija trupa; rotacija; stabilizacija kralježnice i zdjelice' },
   { id: 'donji', naziv: 'Donji dio leđa', boja: '#f7e463', re: /iliocostalis|longissimus|(^|\s)spinalis/i, straga: true,
     funkcije: 'Ekstenzija i lateralna fleksija kralježnice; stabilizacija lumbalnog dijela',
-    nap: 'U katalogu vježbi (Modul 5) nijedna vježba nema donji dio leđa kao glavnu regiju; uspravljač kralježnice radi kao stabilizator, npr. u čučnju, mrtvom dizanju i hiperekstenziji.' },
+    nap: 'U katalogu vježbi nijedna vježba nema donji dio leđa kao glavnu regiju; uspravljač kralježnice radi kao stabilizator, npr. u čučnju, mrtvom dizanju i hiperekstenziji.' },
   { id: 'kukovi', naziv: 'Kukovi i stražnjica', boja: '#ff6a3d', re: /gluteus|psoas major|iliacus|adductor (magnus|longus|brevis)|pectineus|gracilis/i, straga: true,
     funkcije: 'Ekstenzija, abdukcija kuka (gluteusi); fleksija kuka (iliopsoas), adukcija kuka' },
   { id: 'prednja', naziv: 'Prednja strana natkoljenice', boja: '#ffb02e', re: /rectus femoris|vastus/i,
