@@ -117,7 +117,6 @@ body.mopen .top,body.mopen .panel,body.mopen .hint{opacity:0;pointer-events:none
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mh" hidden><div class="sheet"><button class="mx" id="mx" aria-label="Zatvori">✕</button><div id="mbody"></div></div></div>
 <footer>
  3D model: <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html">BodyParts3D</a>, © The Database Center for Life Science, licenca <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; pripremu modela za preglednik prilagodili smo iz projekta <a href="https://github.com/ashemag/human-atlas">Human Atlas</a> (MIT). Model je pojednostavljen; prikazuje odraslo muško tijelo i služi samo za učenje.
- Regije i mišići: prezentacija tečaja „Glavne mišićne skupine“; vježbe: Modul 5, Dio B (katalog vježbi); čučanj: Modul 3.
 </footer>
 <script type="module">
 import * as THREE from 'three';
@@ -162,7 +161,7 @@ function renderModal() {
       `<figcaption>${s.pod ? `<span class="pod">${s.pod}</span>` : ''}<b>${m.hr}</b><i>${m.lat}</i></figcaption></figure>`)).join('') + '</div></section>';
   h += `<section><h3>Vježbe <small>${g.vjezbe.length}</small></h3>` + (g.vjezbe.length ? '<div class="vgrid">' + g.vjezbe.map(v => {
     const inner = `<span class="vimg">${v.slika ? `<img src="${v.slika}" alt="${v.naziv}">` : `<span class="vnr">${v.br}</span><span class="soon">skica uskoro</span>`}</span>` +
-      `<span class="vt"><span class="vb">${v.br ? 'Vježba ' + v.br : v.izvor}</span><b>${v.naziv}</b></span>`;
+      `<span class="vt"><span class="vb">${v.br ? 'Vježba ' + v.br : 'Vježba'}</span><b>${v.naziv}</b></span>`;
     return v.url ? `<a class="vc go" href="${v.url}" style="color:${g.boja}">${inner}<span class="tag">otvori →</span></a>` : `<div class="vc">${inner}</div>`;
   }).join('') + '</div>' : `<p class="fn">${g.nap || 'Nema vježbi.'}</p>`) + '</section>';
   mbody.innerHTML = h;
