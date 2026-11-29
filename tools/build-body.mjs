@@ -19,24 +19,16 @@ const KEEP = { muscular: 'm', skeletal: 'k', integumentary: 's' };
 // Ciljani broj trokuta po sustavu (cijeli model ~2,3 mil.; ovo je ~10 %).
 const BUDGET = { m: 110000, k: 30000, s: 24000 };
 
-// Mišićne skupine iz kataloga vježbi (Modul 5, Dio B).
-const GROUPS = [
-  ['noge', /rectus femoris|vastus|biceps femoris|semitendinosus|semimembranosus|gluteus|adductor (magnus|longus|brevis)|pectineus|gracilis|sartorius/i],
-  ['listovi', /gastrocnemius|soleus/i],
-  ['hiper', /iliocostalis|longissimus (thoracis|lumborum)|spinalis thoracis/i],
-  ['ledja', /trapezius|rhomboid|teres major|infraspinatus/i],
-  ['ramena', /deltoid/i],
-  ['prsa', /pectoralis major/i],
-  ['ruke', /biceps brachii|triceps brachii|brachialis|brachioradialis/i],
-  ['trbuh', /external oblique|psoas major|iliacus/i],
-];
-const groupOf = n => (GROUPS.find(([, re]) => re.test(n)) || [''])[0];
+// Regije (skupine) se određuju na stranici po nazivu mišića.
+// U izvornom paketu su neki mišići pogrešno označeni kao kosti; ovdje ih vraćamo među mišiće.
+const AS_MUSCLE = /tibialis (anterior|posterior)|subscapularis/i;
+const sysOf = p => AS_MUSCLE.test(p.name) ? 'm' : KEEP[p.system];
 
 // Izbačeno: dlake te duboki ili sitni mišići koji se izvana ne vide (rebreni, grkljan, oči, šaka i stopalo).
 const SKIP = /eyebrow|pubic hair|lip$|intercostal|rotator|diaphragm|transversus thoracis|subcostal|levator(es)? costa|intertransvers|interspinal|arytenoid|aryepiglott|cricoarytenoid|cricothyroid|thyro|pharyn|glossus|palat|uvula|constrictor|ocul|rectus (superior|inferior|medialis|lateralis)$|^(left |right )?(superior|inferior) oblique$|tarsal|stapedius|tympani|digit|hallucis|pollicis|interosse|lumbrical|quadratus plantae|opponens|palmaris brevis/i;
-const parts = atlas.parts.filter(p => KEEP[p.system] && !SKIP.test(p.name));
+const parts = atlas.parts.filter(p => sysOf(p) && !SKIP.test(p.name));
 const total = {};
-for (const p of parts) { const s = KEEP[p.system]; total[s] = (total[s] || 0) + p.indexCount / 3; }
+for (const p of parts) { const s = sysOf(p); total[s] = (total[s] || 0) + p.indexCount / 3; }
 
 const chunks = new Map();
 const chunk = i => { if (!chunks.has(i)) chunks.set(i, readFileSync(join(src, `body-${i}.bin`))); return chunks.get(i); };
@@ -48,7 +40,7 @@ for (const p of parts) for (let a = 0; a < 3; a++) { lo[a] = Math.min(lo[a], p.b
 const recs = [], posChunks = [], nrmChunks = [], idxChunks = [];
 let vTotal = 0, iTotal = 0;
 for (const p of parts) {
-  const s = KEEP[p.system], b = chunk(p.chunk);
+  const s = sysOf(p), b = chunk(p.chunk);
   const buf = b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
   const pos = new Float32Array(buf, p.positions, p.vertexCount * 3);
   const nrm = new Int16Array(buf, p.normals, p.vertexCount * 3);
@@ -80,7 +72,7 @@ for (const p of parts) {
     local[k] = remap.get(v);
   }
   if (remap.size > 65535) throw new Error('Previše vrhova: ' + p.name);
-  recs.push({ n: p.name, s, g: s === 'm' ? groupOf(p.name) : '', v: remap.size, i: simp.length, vo: vTotal, io: iTotal });
+  recs.push({ n: p.name, s, v: remap.size, i: simp.length, vo: vTotal, io: iTotal });
   posChunks.push(Int16Array.from(P)); nrmChunks.push(Int8Array.from(N)); idxChunks.push(local);
   vTotal += remap.size; iTotal += simp.length;
 }
@@ -100,5 +92,4 @@ writeFileSync(join(out, 'tijelo.json'), JSON.stringify({
 }));
 const tri = s => recs.filter(r => r.s === s).reduce((a, r) => a + r.i / 3, 0);
 console.log(`dijelova ${recs.length}, trokuta: mišići ${tri('m')}, kostur ${tri('k')}, koža ${tri('s')}, bin ${(bin.byteLength / 1e6).toFixed(2)} MB`);
-const g = {}; for (const r of recs) if (r.g) g[r.g] = (g[r.g] || 0) + 1; console.log('skupine', g);
 console.log('koža:', recs.filter(r => r.s === 's').map(r => r.n).join(', '));
