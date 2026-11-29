@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Čučanj (squat): mišići</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: jasna skripta za učenje, bez ukrasa
+   IDEA: list iz anatomskog atlasa s figurom u sredini
+   PICTURE: animirana figura čučnja, mišići obojeni po ulozi i numerirani
+   COLOUR and TYPE: bijelo, četiri boje uloga, sive oznake kontrakcije; Barlow
+   LAYOUT: spuštanje lijevo, figura u sredini, dizanje desno, sekcije poravnate u redovima */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121416);--ink:light-dark(#17181a,#ecebe8);--mut:light-dark(#5f6266,#a2a5a9);--line:light-dark(#e3e1dc,#2c3034);
+--ag:#D85A30;--si:#E39A1E;--st:#1D9E75;--an:#378ADD;--tag:#5F5E5A}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1180px;margin:0 auto;padding:clamp(14px,3vw,36px) clamp(8px,3vw,32px) 40px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 10px;font-weight:600}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:clamp(12px,1.4vw,15px);margin-bottom:6px;align-items:center}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.key.c{color:var(--mut);margin-bottom:clamp(12px,2vw,22px)}
+.key.bot{margin:16px 0 0}
+.pl{font-size:clamp(14px,1.8vw,18px);line-height:1.5;margin:0 0 clamp(12px,2vw,22px)}.pl b{font-weight:600}
+.tg{display:inline-block;background:var(--tag);color:#fff;font-size:.78em;font-weight:600;border-radius:4px;padding:1px 5px;margin-right:5px;line-height:1.35}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr);column-gap:clamp(6px,2vw,28px);row-gap:clamp(6px,1vw,10px);align-items:stretch}
+.fig{grid-column:2;grid-row:1/7}
+.fig .in{position:sticky;top:12px}
+.fig svg{display:block;width:100%;height:auto;max-height:82vh;margin:0 auto}
+.ctl{display:flex;gap:8px;align-items:center;margin-top:6px}
+button{font:inherit;font-weight:600;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;min-width:44px;padding:0 10px;cursor:pointer}
+button:focus-visible,.it:focus-visible{outline:3px solid var(--an);outline-offset:2px}
+input[type=range]{flex:1;height:44px;accent-color:var(--ink)}
+.L{grid-column:1}.R{grid-column:3}
+.hd{font-size:clamp(15px,2vw,22px);font-weight:600;align-self:end}
+.jt{font-size:clamp(11px,1.35vw,15px);line-height:1.5}.jt b{font-weight:600}
+.sec{border:2px solid;border-radius:10px;padding:clamp(5px,1vw,12px)}
+.sl{font-size:clamp(11px,1.3vw,14px);font-weight:600;margin-bottom:4px}
+.it{margin-bottom:clamp(6px,1vw,12px);cursor:pointer;line-height:1.3;border-radius:6px}
+.it:last-child{margin-bottom:2px}
+.nu{display:inline-flex;align-items:center;justify-content:center;width:1.35em;height:1.35em;border-radius:50%;color:#fff;font-size:.8em;font-weight:600;margin-right:4px;vertical-align:1px}
+.n{font-size:clamp(11.5px,1.4vw,16px);font-weight:600}
+.l{font-size:clamp(10.5px,1.25vw,14px);font-style:italic;color:var(--mut)}
+.a{font-size:clamp(11px,1.3vw,15px);margin-top:2px}
+.ft{font-size:13px;color:var(--mut);margin-top:20px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:14px;z-index:20}
+.ov.open{display:flex}
+.card{background:var(--bg);border-radius:16px;max-width:640px;width:100%;max-height:92vh;overflow:auto;padding:18px 18px 14px;position:relative}
+.card h2{margin:0;font-size:22px;font-weight:600;line-height:1.15;padding-right:40px}
+.card .lat{font-style:italic;color:var(--mut);margin:2px 0 12px}
+.card .x{position:absolute;top:10px;right:10px}
+.card .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:560px){.card .row{grid-template-columns:minmax(0,1fr)}}
+.card h4{margin:10px 0 4px;font-size:13px;color:var(--mut);font-weight:600}
+.card ul{margin:0;padding-left:18px}.card li{margin:2px 0;font-size:15px}
+.card .side{color:var(--mut)}
+.card svg{width:100%;height:auto;display:block}
+.pics{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 6px}.pics figure{margin:0;flex:1 1 120px;max-width:220px}.pics img{width:100%;height:auto;display:block;border-radius:8px;background:#f8f8f8}.pics figcaption{font-size:13px;font-style:italic;color:var(--mut);margin-top:3px}.src{font-size:11.5px;color:var(--mut);margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+.nu.op{cursor:zoom-in;box-shadow:0 0 0 2px var(--bg),0 0 0 3px currentColor}
+</style></head>
+<body><main>
+<h1>Čučanj (squat)</h1>
+<div class="pl"><b>Ravan:</b> sagitalna<br><b>Osa:</b> frontalna (poprečna)</div>
+<div class="stage" id="stage">
+<div class="fig"><div class="in">
+<svg viewBox="138 0 214 400" role="img" aria-label="Čučanj iz bočnog pogleda, mišići numerirani i obojeni po ulozi"><g id="g"></g></svg>
+<div class="ctl"><button id="pp" aria-label="Pauza">❚❚</button><input type="range" id="sl" min="0" max="100" step="1" value="0" aria-label="Dubina čučnja"></div>
+</div></div>
+</div>
+<div class="key c bot"><span><span class="tg">ITE</span>izotonička ekscentrična</span><span><span class="tg">ITK</span>izotonička koncentrična</span><span><span class="tg">IM</span>izometrička</span></div>
+<p class="ft">Skica je šematska, za učenje. Dodirni mišić u popisu da ga istakneš na figuri.</p>
+</main>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="card">
+<button class="x" id="cx" aria-label="Zatvori">✕</button>
+<h2 id="mt"></h2><div class="lat" id="ml"></div>
+<div id="mb"></div>
+</div></div>
+<script>
+{
+const CL={ag:'#D85A30',si:'#E39A1E',st:'#1D9E75',an:'#378ADD'};
+const RN={ag:'Agonisti',si:'Sinergisti',st:'Stabilizatori',an:'Antagonisti'};
+const RO=['ag','si','st','an'];
+const M=[
+['ag','Kvadriceps','m. quadriceps femoris','Četveroglavi mišić natkoljenice'],
+['ag','Gluteus maximus','m. gluteus maximus','Veliki sjedni mišić'],
+['si','Stražnja loža','m. biceps femoris, m. semitendinosus, m. semimembranosus','Mišići stražnje strane natkoljenice'],
+['si','Veliki aduktor','m. adductor magnus','Veliki primicač natkoljenice'],
+['si','Listovi','m. gastrocnemius, m. soleus','Troglavi mišić lista (m. triceps surae)'],
+['st','Uspravljač kralježnice','m. erector spinae','Duboki mišić leđa'],
+['st','Trbuh','m. rectus abdominis, mm. obliqui, m. transversus abdominis','Mišići prednjeg trbušnog zida'],
+['st','Gluteus medius','m. gluteus medius','Srednji sjedni mišić'],
+['an','Fleksori kuka','m. iliopsoas','Slabinsko-bočni mišić']];
+const SIDES=[
+{c:'L',t:'↓ Spuštanje',j:[['Kuk','fleksija'],['Koljeno','fleksija'],['Gležanj','dorzalna fleksija']],
+m:[['ITE','koči koljeno'],['ITE','koči kuk'],['IM','duljina gotovo ista'],['ITE','koči kuk'],['ITE','koči gležanj'],['IM','drži leđa ravno'],['IM','steže trup'],['IM','drži koljena van'],['–','opušten']]},
+{c:'R',t:'↑ Podizanje',j:[['Kuk','ekstenzija'],['Koljeno','ekstenzija'],['Gležanj','plantarna fleksija']],
+m:[['ITK','ekstenzija koljena'],['ITK','ekstenzija kuka'],['IM','duljina gotovo ista'],['ITK','ekstenzija kuka'],['ITK','plantarna fleksija'],['IM','drži leđa ravno'],['IM','steže trup'],['IM','drži koljena van'],['–','opušten']]}];
+const stage=document.getElementById('stage');
+let html='';
+SIDES.forEach(s=>{
+html+=`<div class="${s.c} hd" style="grid-row:1">${s.t}</div>`;
+html+=`<div class="${s.c} jt" style="grid-row:2">${s.j.map(([a,b])=>`<b>${a}:</b> ${b}`).join('<br>')}</div>`;
+RO.forEach((r,ri)=>{html+=`<div class="${s.c} sec" style="grid-row:${ri+3};border-color:${CL[r]}"><div class="sl" style="color:${CL[r]}">${RN[r]}</div>`;
+M.forEach((m,i)=>{if(m[0]!==r)return;const[cd,a]=s.m[i];
+html+=`<div class="it" data-i="${i}" tabindex="0" role="button"><div class="n"><span class="nu op" data-o="${i}" style="background:${CL[r]};color:#fff">${i+1}</span>${m[1]}</div><div class="l">${m[2]}</div><div class="a"><span class="tg">${cd}</span>${a}</div></div>`});
+html+='</div>'})});
+stage.insertAdjacentHTML('beforeend',html);
+let focus=-1,cur=0;
+const setFocus=i=>{focus=focus===i?-1:i;stage.querySelectorAll('.it').forEach(x=>x.style.opacity=focus<0||+x.dataset.i===focus?1:.3);draw(cur)};
+const BP='BodyParts3D/Anatomography, CC BY-SA 2.1 JP';
+const INF=[
+{p:[['rf','m. rectus femoris'],['vl','m. vastus lateralis'],['vm','m. vastus medialis']],src:BP,
+g:'Prednja loža natkoljenice',d:['m. rectus femoris','m. vastus lateralis','m. vastus medialis','m. vastus intermedius (leži dublje, ispod rectus femorisa)'],dl:'Četiri glave',
+f:['Sve četiri glave: ekstenzija koljena','Rectus femoris: i fleksija kuka (jedini prelazi kuk)'],
+o:['Krojački mišić (m. sartorius)'],op:[['sar','m. sartorius']]},
+{p:[['gmax','m. gluteus maximus']],src:BP,g:'Mišići sjedalnog predjela (gluteusi)',
+f:['Ekstenzija kuka','Vanjska rotacija kuka'],o:['Srednji sjedni mišić (m. gluteus medius)','Mali sjedni mišić (m. gluteus minimus)','Napinjač široke fascije (m. tensor fasciae latae)']},
+{p:[['ham','stražnja loža']],src:BP,g:'Stražnja loža natkoljenice',dl:'Tri mišića',
+d:['Dvoglavi mišić natkoljenice (m. biceps femoris), duga i kratka glava','Polutetivasti mišić (m. semitendinosus)','Poluopnasti mišić (m. semimembranosus)'],
+f:['Fleksija koljena','Ekstenzija kuka'],o:['Stražnji dio velikog primicača (m. adductor magnus) ponekad se ubraja ovdje']},
+{p:[['addm','m. adductor magnus']],src:BP,g:'Medijalna loža natkoljenice (primicači)',
+f:['Adukcija kuka','Stražnji dio: ekstenzija kuka'],o:['Dugi primicač (m. adductor longus)','Kratki primicač (m. adductor brevis)','Češljasti mišić (m. pectineus)','Vitki mišić (m. gracilis)']},
+{p:[['tri','m. triceps surae']],src:BP,g:'Stražnja loža potkoljenice, troglavi mišić lista (m. triceps surae)',dl:'Dijelovi',
+d:['Dvoglavi mišić lista (m. gastrocnemius), dvije glave','Plosnati mišić (m. soleus)'],
+f:['Plantarna fleksija stopala','Gastrocnemius: i fleksija koljena'],o:['Tabanski mišić (m. plantaris)']},
+{p:[['erec','m. erector spinae']],src:"Gray's Anatomy (1918), javno dobro",g:'Duboki mišići leđa',dl:'Tri stupca',
+d:['m. iliocostalis (vanjski)','m. longissimus (srednji)','m. spinalis (unutarnji)'],
+f:['Ekstenzija kralježnice','Drži leđa ravno (u čučnju izometrijski)'],o:['m. multifidus','Četvrtasti slabinski mišić (m. quadratus lumborum)']},
+{p:[['rabd','m. rectus abdominis']],src:'Wikimedia Commons, CC BY-SA 3.0',g:'Mišići prednjeg trbušnog zida',dl:'Mišići',
+d:['Ravni trbušni mišić (m. rectus abdominis)','Vanjski kosi (m. obliquus externus abdominis)','Unutarnji kosi (m. obliquus internus abdominis)','Poprečni trbušni (m. transversus abdominis)'],
+f:['Fleksija trupa','Stezanje trupa (bracing), u čučnju izometrijski'],o:['Piramidni mišić (m. pyramidalis)']},
+{p:[['gmed','m. gluteus medius']],src:BP,g:'Mišići sjedalnog predjela (gluteusi)',
+f:['Abdukcija kuka','Stabilizacija zdjelice, drži koljena u liniji stopala'],o:['Veliki sjedni mišić (m. gluteus maximus)','Mali sjedni mišić (m. gluteus minimus)','Napinjač široke fascije (m. tensor fasciae latae)']},
+{p:[['psoas','m. psoas major']],src:BP,g:'Unutarnji mišići kuka (fleksori kuka)',dl:'Dijelovi',
+d:['Veliki slabinski mišić (m. psoas major), prikazan na slici','Bočni mišić (m. iliacus)'],
+f:['Fleksija kuka'],o:['Ostali fleksori kuka: m. rectus femoris, m. sartorius, m. tensor fasciae latae']}];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ul=a=>'<ul>'+a.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>';
+const pics=a=>'<div class="pics">'+a.map(([f,c])=>`<figure><img src="img/${f}.jpg" alt="${esc(c)}" loading="lazy"><figcaption>${esc(c)}</figcaption></figure>`).join('')+'</div>';
+const ov=document.getElementById('ov'),openM=i=>{const m=M[i],d=INF[i];
+document.getElementById('mt').textContent=m[1];document.getElementById('ml').textContent=m[3]+' · '+m[2];
+document.getElementById('mb').innerHTML=pics(d.p)+`<h4>Mišićna skupina</h4>${ul([d.g])}`+(d.d?`<h4>${esc(d.dl)}</h4>${ul(d.d)}`:'')+`<h4>Funkcija</h4>${ul(d.f)}<h4>Ostali mišići u skupini</h4>${ul(d.o)}`+(d.op?pics(d.op):'')+`<div class="src">Slike: ${esc(d.src)}, preuzeto s Wikimedia Commons.</div>`;
+ov.classList.add('open');document.getElementById('cx').focus()},closeM=()=>ov.classList.remove('open');
+document.getElementById('cx').addEventListener('click',closeM);ov.addEventListener('click',e=>{if(e.target===ov)closeM()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
+stage.addEventListener('click',e=>{{const o=e.target.closest('.nu.op');if(o){openM(+o.dataset.o);return}}const x=e.target.closest('.it');if(x)setFocus(+x.dataset.i)});
+stage.addEventListener('keydown',e=>{const x=e.target.closest('.it');if(x&&(e.key==='Enter'||e.key===' ')){e.preventDefault();setFocus(+x.dataset.i)}});
+
+const D=Math.PI/180,A=[250,368],LS=96,LT=102,LR=118;
+const f=v=>v.toFixed(1);
+const ad=(p,v,k)=>[p[0]+v[0]*k,p[1]+v[1]*k];
+const P=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+const nr=(a,b)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1]);return[(b[1]-a[1])/l,-(b[0]-a[0])/l]};
+const neg=v=>[-v[0],-v[1]];
+const limb=(a,b,w1,w2)=>{const n=nr(a,b),p1=ad(a,n,w1),p2=ad(b,n,w2),p3=ad(b,n,-w2),p4=ad(a,n,-w1);
+return `M${f(p1[0])},${f(p1[1])} L${f(p2[0])},${f(p2[1])} A${w2},${w2} 0 0 1 ${f(p3[0])},${f(p3[1])} L${f(p4[0])},${f(p4[1])} A${w1},${w1} 0 0 1 ${f(p1[0])},${f(p1[1])}Z`};
+const belly=(a,b,t0,t1,n,base,bulge,inner)=>{const q=(t,o)=>ad(P(a,b,t),n,o),d=t1-t0;
+const p0=q(t0,base),p1=q(t1,base),c1=q(t0+d*.2,base+bulge),c2=q(t0+d*.8,base+bulge),i2=q(t0+d*.75,base-inner),i1=q(t0+d*.25,base-inner);
+return {d:`M${f(p0[0])},${f(p0[1])} C${f(c1[0])},${f(c1[1])} ${f(c2[0])},${f(c2[1])} ${f(p1[0])},${f(p1[1])} C${f(i2[0])},${f(i2[1])} ${f(i1[0])},${f(i1[1])} ${f(p0[0])},${f(p0[1])}Z`,pk:q(t0+d*.5,base+bulge)}};
+const sk='#5F5E5A',bf='#D3D1C7',bd='#B4B2A9';
+const g=document.getElementById('g'),sl=document.getElementById('sl'),pp=document.getElementById('pp');
+function draw(t){cur=t;
+const s=(6+30*t)*D,th=(4+92*t)*D,tr=(8+34*t)*D;
+const K=[A[0]+LS*Math.sin(s),A[1]-LS*Math.cos(s)],H=[K[0]-LT*Math.sin(th),K[1]-LT*Math.cos(th)],S=[H[0]+LR*Math.sin(tr),H[1]-LR*Math.cos(tr)];
+const fT=nr(H,K),bT=neg(fT),bR=nr(H,S),fR=neg(bR),bS=neg(nr(K,A));
+const uR=[(S[0]-H[0])/LR,(S[1]-H[1])/LR];
+const hb0=[bR[0]+bT[0],bR[1]+bT[1]],hl=Math.hypot(...hb0),hb=[hb0[0]/hl,hb0[1]/hl];
+const sh=ad(S,uR,-6),E=ad(ad(S,uR,-34),bR,20),bar=ad(ad(S,uR,-4),bR,20),head=ad(S,uR,30);
+const body=d=>`<path d="${d}" fill="${bf}" stroke="${sk}" stroke-width="0.8" stroke-linejoin="round"/>`;
+let o=`<line x1="145" y1="${A[1]+12}" x2="345" y2="${A[1]+12}" stroke="${bd}" stroke-width="1.5"/>`;
+o+=body(limb([A[0]-12,A[1]+6],[A[0]+36,A[1]+8],6,4))+body(limb(K,A,13,8))+body(limb(H,K,21,14))+body(limb(H,S,21,23));
+o+=body(belly(H,S,.55,.98,fR,14,9,4).d)+body(belly(H,S,.05,.45,bR,12,12,4).d);
+o+=body(limb(S,ad(S,uR,18),8,7))+`<ellipse cx="${f(head[0])}" cy="${f(head[1])}" rx="14" ry="16" fill="${bf}" stroke="${sk}" stroke-width="0.8" transform="rotate(${f(tr/D)} ${f(head[0])} ${f(head[1])})"/>`;
+const st=ad(P(H,S,.3),bR,18),m=ad(H,hb,31),en=ad(P(H,K,.4),bT,15),k1=ad(P(st,m,.5),hb,9),k2=ad(P(m,en,.5),hb,9),ih=ad(H,hb,4);
+const gm={d:`M${f(st[0])},${f(st[1])} Q${f(k1[0])},${f(k1[1])} ${f(m[0])},${f(m[1])} Q${f(k2[0])},${f(k2[1])} ${f(en[0])},${f(en[1])} Q${f(ih[0])},${f(ih[1])} ${f(st[0])},${f(st[1])}Z`,pk:m};
+const mus=[
+[belly(H,K,.2,.92,fT,-8,13,4),belly(H,K,.1,.85,fT,6,13,3)],[gm],
+[belly(H,K,.28,.94,bT,4,12,3)],[belly(H,K,.12,.55,bT,-3,8,3)],
+[belly(K,A,.38,.85,bS,1,7,3),belly(K,A,.08,.58,bS,3,11,3)],
+[belly(H,S,.36,.94,bR,10,9,3)],[belly(H,S,.12,.62,fR,9,9,3)],
+[belly(H,S,.16,.4,bR,2,13,3)],[belly(H,S,-.02,.24,fR,2,8,2)]];
+const act=[.55+.45*t,.45+.55*t,.4+.45*t,.35+.45*t,.6,.65,.65,.55,.5];
+[8,7,3,0,2,4,5,6,1].forEach(i=>{const c=CL[M[i][0]],op=focus<0?act[i]:(focus===i?1:.08);
+mus[i].forEach(x=>{o+=`<path d="${x.d}" fill="${c}" fill-opacity="${op}" stroke="${c}" stroke-opacity="${Math.min(1,op+.25)}" stroke-width="0.8"/>`})});
+[.25,.38,.5].forEach(q=>{const a=ad(P(H,S,q),fR,10),b=ad(P(H,S,q),fR,19);o+=`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="#fff" stroke-width="0.8" opacity="${focus<0||focus===6?.7:.1}"/>`});
+o+=body(limb(sh,E,8,6))+body(limb(E,bar,6,5));
+o+=`<circle cx="${f(bar[0])}" cy="${f(bar[1])}" r="22" fill="#444441"/><circle cx="${f(bar[0])}" cy="${f(bar[1])}" r="15" fill="#5F5E5A"/><circle cx="${f(bar[0])}" cy="${f(bar[1])}" r="5" fill="#B4B2A9"/>`;
+const off=[[fT,16],[hb,16],[bT,16],[bT,-13],[bS,16],[bR,15],[fR,15],[[0,-1],15],[fR,15]];
+mus.forEach((mm,i)=>{const pk=i===0?mus[0][1].pk:mm[mm.length-1].pk,q=ad(pk,off[i][0],off[i][1]),c=CL[M[i][0]],nop=focus<0||focus===i?1:.25;
+o+=`<g opacity="${nop}" data-n="${i}" style="cursor:zoom-in"><circle cx="${f(q[0])}" cy="${f(q[1])}" r="12" fill="${c}" stroke="#fff" stroke-width="1.2"/><text x="${f(q[0])}" y="${f(q[1]+5)}" text-anchor="middle" font-family="Barlow,sans-serif" font-size="15" font-weight="600" fill="#fff">${i+1}</text></g>`});
+g.innerHTML=o;sl.value=Math.round(t*100)}
+let play=!matchMedia('(prefers-reduced-motion: reduce)').matches,t0=performance.now();
+const fz=p=>p<.08?0:p<.46?(1-Math.cos(Math.PI*(p-.08)/.38))/2:p<.56?1:(1+Math.cos(Math.PI*(p-.56)/.44))/2;
+g.addEventListener('pointerdown',e=>{const n=e.target.closest('[data-n]');if(n)openM(+n.dataset.n)});
+const btn=()=>{pp.textContent=play?'❚❚':'▶';pp.setAttribute('aria-label',play?'Pauza':'Pusti')};
+pp.addEventListener('click',()=>{play=!play;t0=performance.now();btn()});
+sl.addEventListener('input',()=>{play=false;btn();draw(sl.value/100)});
+const loop=now=>{if(play)draw(fz(((now-t0)/5000)%1));requestAnimationFrame(loop)};
+btn();draw(0);requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
