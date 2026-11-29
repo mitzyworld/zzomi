@@ -37,9 +37,15 @@ h1 b{font-weight:600;background:linear-gradient(90deg,#fff 0%,#9fe3ff 45%,#c7a6f
 footer{padding:28px clamp(16px,3.2vw,40px) 36px;color:var(--mut);font-size:12.5px;border-top:1px solid var(--line);line-height:1.6}
 footer a{color:var(--mut)}
 /* Prozor regije */
-.modal{position:fixed;inset:0;z-index:30;background:rgba(2,3,10,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:clamp(8px,2.4vw,32px)}
+.modal{position:fixed;inset:0;z-index:30;background:rgba(2,3,10,.18);display:flex;clip-path:circle(150vmax at var(--x,50%) var(--y,50%));transition:clip-path .7s cubic-bezier(.22,.8,.24,1);align-items:center;justify-content:center;padding:clamp(8px,2.4vw,32px)}
 .modal[hidden]{display:none}
-.sheet{position:relative;width:min(1240px,100%);max-height:100%;overflow:auto;border-radius:24px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(18,22,50,.97),rgba(8,10,24,.98));box-shadow:0 30px 80px rgba(0,0,0,.6);padding:clamp(18px,3vw,36px)}
+.top,.panel,.hint{transition:opacity .45s}
+body.mopen .top,body.mopen .panel,body.mopen .hint{opacity:0;pointer-events:none}
+.modal.shut{clip-path:circle(0 at var(--x,50%) var(--y,50%))}
+.modal .sheet>*{transition:opacity .5s .2s,transform .6s .15s cubic-bezier(.22,.8,.24,1)}
+.modal.shut .sheet>*{opacity:0;transform:translateY(14px)}
+@media (prefers-reduced-motion:reduce){.modal,.modal .sheet>*{transition:none}}
+.sheet{position:relative;width:min(1240px,100%);max-height:100%;overflow:auto;border-radius:24px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(20,24,62,.62),rgba(8,10,28,.72));backdrop-filter:blur(10px) saturate(1.25);-webkit-backdrop-filter:blur(10px) saturate(1.25);box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);padding:clamp(18px,3vw,36px)}
 .mx{all:unset;position:sticky;top:0;float:right;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;background:rgba(255,255,255,.08);border:1px solid var(--line);font-size:18px;z-index:2;margin:-6px -6px 0 0}
 .mx:hover{background:rgba(255,255,255,.16)}.mx:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .mh h2{font-family:Unbounded,sans-serif;font-weight:600;font-size:clamp(24px,3.4vw,40px);margin:0 0 6px;line-height:1.1}
@@ -49,15 +55,16 @@ footer a{color:var(--mut)}
 .sheet h3 small{color:var(--ink);letter-spacing:0;font-size:13px;margin-left:6px}
 .sub{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:16px 0 8px}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(190px,42vw),1fr));gap:12px}
-.mc{margin:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#05060d;display:flex;flex-direction:column}
-.mc img,.mc .ph{width:100%;aspect-ratio:3/4;display:block;object-fit:cover;background:#05060d}
+.mc{margin:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:rgba(5,6,13,.35);display:flex;flex-direction:column}
+.mc img,.mc .ph{width:100%;aspect-ratio:3/4;display:block;object-fit:cover;background:radial-gradient(circle at 50% 40%,rgba(40,50,120,.25),transparent 70%)}
 .mc .ph{display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:13px;background:repeating-linear-gradient(135deg,#05060d 0 8px,#0a0c18 8px 16px)}
 .mc figcaption{padding:10px 12px 12px;border-top:2px solid currentColor}
 .mc figcaption b{display:block;color:var(--ink);font-weight:600;font-size:15px;line-height:1.25}
 .mc figcaption i{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.mc .pod{display:block;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:currentColor;margin-bottom:3px}
 .mc.na figcaption{border-top-color:var(--line)}
 .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(170px,42vw),1fr));gap:12px}
-.vc{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:rgba(255,255,255,.03);text-decoration:none;color:var(--ink)}
+.vc{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:rgba(5,6,13,.55);text-decoration:none;color:var(--ink)}
 .vimg{position:relative;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#151a3d,#06070f)}
 .vimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .vnr{font-family:Unbounded,sans-serif;font-size:42px;font-weight:300;color:rgba(255,255,255,.18);line-height:1}
@@ -145,22 +152,36 @@ SKUPINE.forEach((g, i) => {
 // Prozor regije: velike skice mišića, ispod kockice vježbi.
 let lastFocus = null;
 function renderModal() {
-  if (!sel) { if (!modal.hidden) { modal.hidden = true; document.body.style.overflow = ''; lastFocus?.focus?.(); } return; }
+  if (!sel) { if (!modal.hidden) closeModal(); return; }
   const g = SKUPINE[sel - 1], subs = MISICI[g.id] || [], nM = subs.reduce((a, s) => a + s.misici.length, 0);
   let h = `<header class="mh"><h2 id="mh" style="color:${g.boja}">${g.naziv}</h2><p class="fn"><b>Primarne funkcije:</b> ${g.funkcije}</p></header>`;
-  h += `<section><h3>Mišići <small>${nM}</small></h3>` + subs.map(s => (s.pod ? `<div class="sub">${s.pod}</div>` : '') + '<div class="mgrid">' +
-    s.misici.map(m => `<figure class="mc${m.id ? '' : ' na'}" style="color:${g.boja}">` +
+  h += `<section><h3>Mišići <small>${nM}</small></h3><div class="mgrid">` + subs.flatMap(s => s.misici.map(m => `<figure class="mc${m.id ? '' : ' na'}" style="color:${g.boja}">` +
       (m.id ? `<img data-m="${m.id}" alt="${m.hr} (${m.lat}) na 3D modelu tijela">` : '<span class="ph">Nije u 3D modelu</span>') +
-      `<figcaption><b>${m.hr}</b><i>${m.lat}</i></figcaption></figure>`).join('') + '</div>').join('') + '</section>';
+      `<figcaption>${s.pod ? `<span class="pod">${s.pod}</span>` : ''}<b>${m.hr}</b><i>${m.lat}</i></figcaption></figure>`)).join('') + '</div></section>';
   h += `<section><h3>Vježbe <small>${g.vjezbe.length}</small></h3>` + (g.vjezbe.length ? '<div class="vgrid">' + g.vjezbe.map(v => {
     const inner = `<span class="vimg">${v.slika ? `<img src="${v.slika}" alt="${v.naziv}">` : `<span class="vnr">${v.br}</span><span class="soon">skica uskoro</span>`}</span>` +
       `<span class="vt"><span class="vb">${v.br ? 'Vježba ' + v.br : v.izvor}</span><b>${v.naziv}</b></span>`;
     return v.url ? `<a class="vc go" href="${v.url}" style="color:${g.boja}">${inner}<span class="tag">otvori →</span></a>` : `<div class="vc">${inner}</div>`;
   }).join('') + '</div>' : `<p class="fn">${g.nap || 'Nema vježbi.'}</p>`) + '</section>';
   mbody.innerHTML = h;
-  if (modal.hidden) { lastFocus = document.activeElement; modal.hidden = false; document.body.style.overflow = 'hidden'; mx.focus(); }
+  if (modal.hidden || modal.classList.contains('shut')) openModal();
   modal.querySelector('.sheet').scrollTop = 0;
   fillThumbs();
+}
+// Prozor se širi kao krug od mjesta klika i skuplja natrag pri zatvaranju.
+let px = innerWidth / 2, py = innerHeight / 2;
+addEventListener('pointerdown', e => { if (modal.hidden) { px = e.clientX; py = e.clientY; } }, true);
+function openModal() {
+  lastFocus = document.activeElement; clearTimeout(modal._t);
+  modal.style.setProperty('--x', px + 'px'); modal.style.setProperty('--y', py + 'px');
+  modal.classList.add('shut'); modal.hidden = false; document.body.style.overflow = 'hidden'; document.body.classList.add('mopen');
+  modal.getBoundingClientRect(); requestAnimationFrame(() => modal.classList.remove('shut'));
+  mx.focus({ preventScroll: true });
+}
+function closeModal() {
+  modal.classList.add('shut'); document.body.style.overflow = ''; document.body.classList.remove('mopen');
+  modal._t = setTimeout(() => { modal.hidden = true; }, reduce ? 0 : 650);
+  lastFocus?.focus?.({ preventScroll: true });
 }
 mx.addEventListener('click', () => select(0));
 modal.addEventListener('click', e => { if (e.target === modal) select(0); });
@@ -188,6 +209,7 @@ composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
 // Zvijezde
+const starU = { uTime: { value: 0 } };
 {
   const N = 2600, p = new Float32Array(N * 3), c = new Float32Array(N * 3);
   for (let i = 0; i < N; i++) {
@@ -197,7 +219,14 @@ composer.addPass(new OutputPass());
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('color', new THREE.BufferAttribute(c, 3));
-  const stars = new THREE.Points(g, new THREE.PointsMaterial({ size: .06, sizeAttenuation: true, vertexColors: true, transparent: true, opacity: .85, depthWrite: false }));
+  // Treperenje: svaka zvijezda ima svoju fazu i brzinu.
+  const ph = new Float32Array(N); for (let i = 0; i < N; i++) ph[i] = Math.random() * 100;
+  g.setAttribute('ph', new THREE.BufferAttribute(ph, 1));
+  const stars = new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: starU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: `attribute vec3 color; attribute float ph; uniform float uTime; varying vec3 vC; varying float vA;
+      void main(){ vec4 mv=modelViewMatrix*vec4(position,1.); gl_Position=projectionMatrix*mv; float tw=.55+.45*sin(uTime*(.6+fract(ph)*2.2)+ph);
+      vA=tw; vC=color; gl_PointSize=(1.2+2.6*fract(ph*7.3))*tw*min(2.,${devicePixelRatio.toFixed(2)}); }`,
+    fragmentShader: `varying vec3 vC; varying float vA; void main(){ float d=length(gl_PointCoord-.5); if(d>.5)discard; gl_FragColor=vec4(vC*vA*smoothstep(.5,0.,d),1.); }` }));
   stars.name = 'stars'; scene.add(stars);
 }
 // Maglica iza tijela
@@ -300,7 +329,7 @@ function thumb(m, gid) {
   if (m.pog === 'back') cam.position.set(0, ty, -dist); else if (m.pog === 'side') cam.position.set(-dist, ty, c.z); else cam.position.set(0, ty, dist);
   cam.lookAt(m.pog === 'side' ? c.x : 0, ty, m.pog === 'side' ? c.z : 0);
   const keep = { r: body.rotation.y, bg: scene.background };
-  body.rotation.y = 0; scene.background = new THREE.Color('#05060d');
+  body.rotation.y = 0; scene.background = null; const keepClear = renderer.getClearAlpha(); renderer.setClearColor(0x000000, 0);
   const hide = scene.children.filter(o => o !== body && o.visible); hide.forEach(o => o.visible = false);
   const u = { mus: uni.uMus.value, col: uni.uMCol.value.clone(), sel: uni.uSel.value, hov: uni.uHov.value };
   uni.uMus.value = m.id; uni.uGray.value = 1; uni.uSel.value = 0; uni.uHov.value = 0;
@@ -308,14 +337,14 @@ function thumb(m, gid) {
   renderer.setRenderTarget(rt); renderer.render(scene, cam);
   const px = new Uint8Array(TW * TH * 4); renderer.readRenderTargetPixels(rt, 0, 0, TW, TH, px); renderer.setRenderTarget(null);
   uni.uMus.value = u.mus; uni.uMCol.value.copy(u.col); uni.uSel.value = u.sel; uni.uHov.value = u.hov; uni.uGray.value = 0;
-  body.rotation.y = keep.r; scene.background = keep.bg; hide.forEach(o => o.visible = true);
+  body.rotation.y = keep.r; scene.background = keep.bg; renderer.setClearColor(0x000000, keepClear); hide.forEach(o => o.visible = true);
   // Cilj sadrži linearne vrijednosti; prevedi u sRGB za sliku.
   const cv = document.createElement('canvas'); cv.width = TW; cv.height = TH;
   const x = cv.getContext('2d'), im = x.createImageData(TW, TH), lut = new Uint8Array(256);
   for (let i = 0; i < 256; i++) { const v = i / 255; lut[i] = Math.round(255 * (v <= .0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - .055)); }
-  for (let r = 0; r < TH; r++) for (let k = 0; k < TW * 4; k++) { const s = px[(TH - 1 - r) * TW * 4 + k]; im.data[r * TW * 4 + k] = (k & 3) === 3 ? 255 : lut[s]; }
+  for (let r = 0; r < TH; r++) for (let k = 0; k < TW * 4; k++) { const s = px[(TH - 1 - r) * TW * 4 + k]; im.data[r * TW * 4 + k] = (k & 3) === 3 ? s : lut[s]; }
   x.putImageData(im, 0, 0);
-  return thumbs[key] = cv.toDataURL('image/jpeg', .86);
+  return thumbs[key] = cv.toDataURL('image/webp', .9);
 }
 function fillThumbs() {
   if (!ready) return;
@@ -374,8 +403,8 @@ new IntersectionObserver(([en]) => { visible = en.isIntersecting; }).observe(can
 const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
-  if (!visible || document.hidden || !modal.hidden) return;
-  uni.uTime.value = t;
+  if (!visible || document.hidden) return;
+  uni.uTime.value = t; starU.uTime.value = t;
   uni.uT.value += ((sel ? 1 : 0) - uni.uT.value) * (1 - Math.exp(-dt * 6));
   uni.uSel.value = sel || (uni.uT.value > .02 ? uni.uSel.value : 0);
   uni.uHov.value = hov; if (hov) uni.uHCol.value.set(SKUPINE[hov - 1].boja);
