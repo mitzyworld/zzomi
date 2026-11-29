@@ -37,14 +37,16 @@ h1 b{font-weight:600;background:linear-gradient(90deg,#fff 0%,#9fe3ff 45%,#c7a6f
 footer{padding:28px clamp(16px,3.2vw,40px) 36px;color:var(--mut);font-size:12.5px;border-top:1px solid var(--line);line-height:1.6}
 footer a{color:var(--mut)}
 /* Prozor regije */
-.modal{position:fixed;inset:0;z-index:30;background:rgba(2,3,10,.18);display:flex;clip-path:circle(150vmax at var(--x,50%) var(--y,50%));transition:clip-path .7s cubic-bezier(.22,.8,.24,1);align-items:center;justify-content:center;padding:clamp(8px,2.4vw,32px)}
+.modal{position:fixed;inset:0;z-index:30;background:rgba(2,3,10,.18);display:flex;clip-path:circle(150vmax at var(--x,50%) var(--y,50%));transition:clip-path .95s cubic-bezier(.2,.75,.2,1);align-items:center;justify-content:center;padding:clamp(8px,2.4vw,32px)}
 .modal[hidden]{display:none}
 .top,.panel,.hint{transition:opacity .45s}
 body.mopen .top,body.mopen .panel,body.mopen .hint{opacity:0;pointer-events:none}
 .modal.shut{clip-path:circle(0 at var(--x,50%) var(--y,50%))}
+.sheet{transition:transform .9s cubic-bezier(.2,.75,.2,1),opacity .6s}
+.modal.shut .sheet{transform:scale(.86);opacity:.2}
 .modal .sheet>*{transition:opacity .5s .2s,transform .6s .15s cubic-bezier(.22,.8,.24,1)}
 .modal.shut .sheet>*{opacity:0;transform:translateY(14px)}
-@media (prefers-reduced-motion:reduce){.modal,.modal .sheet>*{transition:none}}
+@media (prefers-reduced-motion:reduce){.modal,.sheet,.modal .sheet>*{transition:none}}
 .sheet{position:relative;width:min(1240px,100%);max-height:100%;overflow:auto;border-radius:24px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(20,24,62,.62),rgba(8,10,28,.72));backdrop-filter:blur(10px) saturate(1.25);-webkit-backdrop-filter:blur(10px) saturate(1.25);box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);padding:clamp(18px,3vw,36px)}
 .mx{all:unset;position:sticky;top:0;float:right;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;background:rgba(255,255,255,.08);border:1px solid var(--line);font-size:18px;z-index:2;margin:-6px -6px 0 0}
 .mx:hover{background:rgba(255,255,255,.16)}.mx:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -180,7 +182,7 @@ function openModal() {
 }
 function closeModal() {
   modal.classList.add('shut'); document.body.style.overflow = ''; document.body.classList.remove('mopen');
-  modal._t = setTimeout(() => { modal.hidden = true; }, reduce ? 0 : 650);
+  modal._t = setTimeout(() => { modal.hidden = true; }, reduce ? 0 : 900);
   lastFocus?.focus?.({ preventScroll: true });
 }
 mx.addEventListener('click', () => select(0));
