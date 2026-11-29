@@ -58,29 +58,7 @@ input[type=range]{flex:1;height:44px;accent-color:var(--ink)}
 .pics{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 6px}.pics figure{margin:0;flex:1 1 160px;max-width:300px}.pics img{width:100%;height:auto;display:block;border-radius:10px;background:#070914;aspect-ratio:3/4}.pics figcaption{font-size:13px;font-style:italic;color:var(--mut);margin-top:3px}.src{font-size:11.5px;color:var(--mut);margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
 .nu.op{cursor:zoom-in;box-shadow:0 0 0 2px var(--bg),0 0 0 3px currentColor}
 </style>
-<style>
-/* Mirnija varijanta: uloge bez okvira, manje teksta, stupac prati fazu pokreta. */
-h1{margin-bottom:2px}
-.en{color:var(--mut);font-size:clamp(13px,1.4vw,16px);letter-spacing:.06em;margin-bottom:12px}
-.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--mut);margin:-4px 0 clamp(14px,2vw,24px)}
-.leg .tg{font-size:.85em}
-.sec{border:0!important;background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:4px 0 2px!important;border-radius:0}
-.sl{font-size:11px!important;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)!important;font-weight:600;margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid var(--line)}
-.it{padding:3px 6px;margin:0 -6px clamp(4px,.8vw,8px)!important}
-.it .n{display:flex;align-items:center;gap:2px}
-.nu.op{box-shadow:none}
-.it{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center}
-.it .a{grid-column:2;grid-row:1;margin:0;display:flex;align-items:center;gap:6px;justify-content:flex-end;color:var(--mut);font-size:clamp(11px,1.2vw,13.5px)}
-.it .a .tg{margin:0;order:2}
-.it .l{grid-column:1/3}
-@media (max-width:640px){.it{display:block}.it .a{justify-content:flex-start;margin-top:2px}.it .a .tg{order:0}.leg{font-size:11.5px}}
-.it .what,.it .l{display:none}
-.it:hover .what,.it:focus-visible .what,.it.on .what{display:inline}
-.it:hover .l,.it:focus-visible .l,.it.on .l{display:block}
-.it:hover,.it.on{background:rgba(255,255,255,.04)}
-.hd{font-size:clamp(14px,1.8vw,19px)!important;letter-spacing:.04em}
-</style>
-<link rel="stylesheet" href="../assets/vjezba.css?v=2026112904">
+<link rel="stylesheet" href="../assets/vjezba.css?v=2026112905">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body><canvas id="kosmos" aria-hidden="true" data-mirno></canvas><main>
@@ -127,7 +105,7 @@ html+=`<div class="${s.c} hd" style="grid-row:1">${s.t}</div>`;
 html+=`<div class="${s.c} jt" style="grid-row:2">${s.j.map(([a,b])=>`<b>${a}:</b> ${b}`).join('<br>')}</div>`;
 RO.forEach((r,ri)=>{html+=`<div class="${s.c} sec" style="grid-row:${ri+3};border-color:${CL[r]}"><div class="sl" style="color:${CL[r]}">${RN[r]}</div>`;
 M.forEach((m,i)=>{if(m[0]!==r)return;const[cd,a]=s.m[i];
-html+=`<div class="it" data-i="${i}" tabindex="0" role="button"><div class="n"><span class="nu op" data-o="${i}" style="background:${CL[r]};color:#fff">${i+1}</span>${m[1]}</div><div class="a"><span class="tg">${cd}</span><span class="what">${a}</span></div><div class="l">${m[2]}</div></div>`});
+html+=`<div class="it" data-i="${i}" tabindex="0" role="button"><div class="n"><span class="nu op" data-o="${i}" style="background:${CL[r]};color:#fff">${i+1}</span>${m[1]}</div><div class="a"><span class="tg">${cd}</span></div><div class="d">${a}<i>${m[2]}</i></div></div>`});
 html+='</div>'})});
 stage.insertAdjacentHTML('beforeend',html);
 let focus=-1,cur=0;
@@ -226,7 +204,7 @@ async function init(){
   {const c=document.createElement('canvas');c.width=256;c.height=420;const x=c.getContext('2d'),g=x.createRadialGradient(115,150,0,115,150,300);
    g.addColorStop(0,'#1d2a6b');g.addColorStop(.45,'#100c2e');g.addColorStop(1,'#04050c');x.fillStyle=g;x.fillRect(0,0,256,420);
    const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;scene.background=tx}
-  const [meta,buf]=await Promise.all([fetch('../assets/tijelo/tijelo.json?v=2026112904').then(r=>r.json()),fetch('../assets/tijelo/tijelo.bin?v=2026112904').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})]);
+  const [meta,buf]=await Promise.all([fetch('../assets/tijelo/tijelo.json?v=2026112905').then(r=>r.json()),fetch('../assets/tijelo/tijelo.bin?v=2026112905').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})]);
   const V=meta.vertices,q=new Int16Array(buf,0,V*3),nrm=new Int8Array(buf,meta.nrmOffset,V*3),idx=new Uint16Array(buf,meta.idxOffset,meta.indices);
   const lo=meta.lo,hi=meta.hi,pos=new Float32Array(V*3);
   for(let v=0;v<V;v++)for(let a=0;a<3;a++)pos[v*3+a]=(lo[a]+hi[a])/2+q[v*3+a]/32767*(hi[a]-lo[a])/2;
@@ -352,7 +330,7 @@ const loop=now=>{requestAnimationFrame(loop);if(!ready||!visible||document.hidde
 btn();requestAnimationFrame(loop);
 init().catch(()=>{ld.textContent='3D model se nije učitao.'});
 </script>
-<script src="../assets/kosmos.js?v=2026112904"></script>
+<script src="../assets/kosmos.js?v=2026112905"></script>
 <script>/* Natrag: ako je došla s početne, vrati se tamo (s istom regijom). */
 {const n=document.getElementById('nazad'),r=document.referrer;try{const u=new URL(r);if(u.origin===location.origin&&u.pathname===new URL('../',location.href).pathname&&u.hash){n.href='../'+u.hash;n.lastChild.textContent=' Natrag'}}catch(e){}}</script>
 </body>

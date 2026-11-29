@@ -12,16 +12,19 @@ Interaktivna skripta za učenje mišića po vježbama u teretani. Svaka vježba 
 
 ## Raspored stranice (ne mijenjati bez pitanja)
 
-1. Naslov: hrvatski naziv + engleski u zagradi, npr. „Čučanj (squat)“.
-2. Ispod naslova: Ravan i Osa (provjereno: čučanj = sagitalna ravan, frontalna (poprečna) os).
-3. Tri stupca: lijevo „↓ Spuštanje“, u sredini animirana figura, desno „↑ Podizanje“.
+0. Gore lijevo gumb „← Natrag“ (vraća na regiju na početnoj). Izgled stranice dolazi iz `assets/vjezba.css`
+   (svemirska pozadina kao na početnoj, prigušene zvijezde `data-mirno`); nove vježbe ga samo uključe.
+1. Naslov: hrvatski naziv, ispod sitno engleski naziv, npr. „Čučanj“ / „squat“.
+2. Ispod naslova: Ravan i Osa (provjereno: čučanj = sagitalna ravan, frontalna (poprečna) os),
+   pa legenda oznaka kontrakcija u jednom sitnom retku.
+3. Tri stupca: lijevo „↓ Spuštanje“, u sredini animirana figura, desno „↑ Podizanje“. Oba stupca uvijek
+   jednako vidljiva (bez prigušivanja). Kod vodoravnih pokreta (sprave, sajle) stupci su „← Vraćanje“ i „→ Potisak“/„Spajanje“.
    - Na vrhu stupca: pokreti zglobova (npr. Kuk: fleksija).
-   - Zatim uokvirene sekcije po ulozi mišića, isti redoslijed lijevo i desno:
-     agonisti (crveni okvir #D85A30), sinergisti (žuti #E39A1E), stabilizatori (zeleni #1D9E75), antagonisti (plavi #378ADD).
-   - Svaki mišić: broj u kružiću (isti broj je na figuri), naziv po terminologiji tečaja,
-     latinski naziv ispod u kurzivu, pa siva oznaka kontrakcije + što radi.
-4. Ispod svega: legenda oznaka kontrakcija.
-5. Sekcije lijevo i desno poravnate su u redovima (CSS grid), figura u sredini je sticky na računalu.
+   - Zatim sekcije po ulozi mišića, bez okvira (mali sivi naslov + tanka crta), isti redoslijed lijevo i desno:
+     agonisti (#D85A30), sinergisti (#E39A1E), stabilizatori (#1D9E75), antagonisti (#378ADD); boja uloge je u kružiću s brojem.
+   - Svaki mišić u jednom retku: broj u kružiću (isti broj je na figuri), naziv po terminologiji tečaja, desno siva
+     oznaka kontrakcije. Što mišić radi i latinski naziv pojave se ispod na prijelaz mišem ili klik.
+4. Sekcije lijevo i desno poravnate su u redovima (CSS grid), figura u sredini je sticky na računalu.
 
 ## Oznake kontrakcija (moja terminologija)
 
