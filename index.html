@@ -32,40 +32,42 @@ h1 b{font-weight:600;background:linear-gradient(90deg,#fff 0%,#9fe3ff 45%,#c7a6f
 .chip:hover{border-color:rgba(200,215,255,.4);transform:translateX(-3px)}
 .chip:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .chip[aria-pressed=true]{border-color:currentColor;background:rgba(20,26,60,.8)}
-.list{border:1px solid var(--line);border-radius:18px;background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:14px 14px 10px;overflow:auto;display:none}
-.list.on{display:block}
-.list h2{font-family:Unbounded,sans-serif;font-weight:600;font-size:18px;margin:0 0 2px}
-.list .meta{color:var(--mut);font-size:13px;margin-bottom:8px}
-.list ol{list-style:none;margin:0;padding:0}
-.list li{display:flex;gap:10px;align-items:baseline;padding:7px 2px;border-top:1px solid var(--line);font-size:15px}
-.list li .nr{color:var(--mut);font-variant-numeric:tabular-nums;width:2.2em;flex:none;text-align:right;font-size:13px}
-.list li.soon{color:#b8bfdc}
-.list li .tag{margin-left:auto;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);flex:none}
-.list li a{text-decoration:none;font-weight:600;flex:1}
-.list li.go{color:#fff}
-.list li.go .tag{color:var(--acc)}
-.list li.go a::after{content:" →";color:var(--acc)}
-.list li.go:hover{background:rgba(127,214,255,.08)}
 .tip{position:absolute;pointer-events:none;padding:4px 10px;border-radius:999px;background:rgba(10,12,28,.85);border:1px solid var(--line);font-size:13px;font-weight:600;white-space:nowrap;transform:translate(12px,12px);display:none}
 .hint{position:absolute;left:clamp(16px,3.2vw,40px);bottom:clamp(14px,2.4vw,28px);color:var(--mut);font-size:13px;pointer-events:none}
 footer{padding:28px clamp(16px,3.2vw,40px) 36px;color:var(--mut);font-size:12.5px;border-top:1px solid var(--line);line-height:1.6}
 footer a{color:var(--mut)}
-.tabs{display:flex;gap:6px;margin:8px 0 4px}
-.tab{all:unset;cursor:pointer;padding:7px 14px;border-radius:999px;border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--mut)}
-.tab[aria-selected=true]{color:#fff;border-color:rgba(255,255,255,.5);background:rgba(255,255,255,.07)}
-.tab:focus-visible,.mc:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.sub{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:14px 0 6px}
-.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.mc{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:rgba(0,0,0,.25);display:flex;flex-direction:column;transition:border-color .2s}
-.mc img,.mc .ph{width:100%;aspect-ratio:3/4;display:block;background:#05060d;object-fit:cover}
-.mc .t{padding:7px 9px 9px}
-.mc b{display:block;font-size:13.5px;line-height:1.2;font-weight:600;color:var(--ink)}
-.mc i{display:block;font-size:12px;color:var(--mut);margin-top:2px}
-.mc:hover,.mc[aria-pressed=true]{border-color:currentColor}
-.list .fn{color:var(--mut);font-size:13.5px;margin:2px 0 6px;line-height:1.4}
-.mc.na{cursor:default}
-.mc .ph{display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:12.5px;text-align:center;padding:10px;border-bottom:1px dashed var(--line);background:repeating-linear-gradient(135deg,#05060d 0 8px,#0a0c18 8px 16px)}
-.sub:empty{margin:8px 0 0}
+/* Prozor regije */
+.modal{position:fixed;inset:0;z-index:30;background:rgba(2,3,10,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:clamp(8px,2.4vw,32px)}
+.modal[hidden]{display:none}
+.sheet{position:relative;width:min(1240px,100%);max-height:100%;overflow:auto;border-radius:24px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(18,22,50,.97),rgba(8,10,24,.98));box-shadow:0 30px 80px rgba(0,0,0,.6);padding:clamp(18px,3vw,36px)}
+.mx{all:unset;position:sticky;top:0;float:right;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;background:rgba(255,255,255,.08);border:1px solid var(--line);font-size:18px;z-index:2;margin:-6px -6px 0 0}
+.mx:hover{background:rgba(255,255,255,.16)}.mx:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.mh h2{font-family:Unbounded,sans-serif;font-weight:600;font-size:clamp(24px,3.4vw,40px);margin:0 0 6px;line-height:1.1}
+.sheet .fn{color:var(--mut);margin:0;font-size:clamp(14px,1.5vw,16px);max-width:70ch}.sheet .fn b{color:var(--ink);font-weight:600}
+.sheet section{margin-top:clamp(20px,3vw,32px)}
+.sheet h3{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);margin:0 0 10px;font-weight:600;border-bottom:1px solid var(--line);padding-bottom:8px}
+.sheet h3 small{color:var(--ink);letter-spacing:0;font-size:13px;margin-left:6px}
+.sub{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:16px 0 8px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(190px,42vw),1fr));gap:12px}
+.mc{margin:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#05060d;display:flex;flex-direction:column}
+.mc img,.mc .ph{width:100%;aspect-ratio:3/4;display:block;object-fit:cover;background:#05060d}
+.mc .ph{display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:13px;background:repeating-linear-gradient(135deg,#05060d 0 8px,#0a0c18 8px 16px)}
+.mc figcaption{padding:10px 12px 12px;border-top:2px solid currentColor}
+.mc figcaption b{display:block;color:var(--ink);font-weight:600;font-size:15px;line-height:1.25}
+.mc figcaption i{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.mc.na figcaption{border-top-color:var(--line)}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(170px,42vw),1fr));gap:12px}
+.vc{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:rgba(255,255,255,.03);text-decoration:none;color:var(--ink)}
+.vimg{position:relative;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#151a3d,#06070f)}
+.vimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vnr{font-family:Unbounded,sans-serif;font-size:42px;font-weight:300;color:rgba(255,255,255,.18);line-height:1}
+.soon{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin-top:6px}
+.vt{padding:10px 12px 12px}.vb{display:block;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.vt b{display:block;font-weight:600;font-size:14.5px;line-height:1.3;margin-top:3px}
+.vc.go{border-color:currentColor}.vc.go .vb{color:currentColor}
+.vc .tag{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid currentColor}
+.vc.go:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(0,0,0,.4)}.vc.go:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){.vc.go{transition:transform .2s,box-shadow .2s}}
 @media (max-width:820px){
  .stage{height:auto;min-height:0;display:flex;flex-direction:column}
  .canvasWrap{position:relative;height:68svh;min-height:420px}
@@ -101,9 +103,9 @@ footer a{color:var(--mut)}
  </div>
  <div class="panel">
   <div class="chips" id="chips" role="group" aria-label="Mišićne skupine"></div>
-  <div class="list" id="list" aria-live="polite"></div>
  </div>
 </div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mh" hidden><div class="sheet"><button class="mx" id="mx" aria-label="Zatvori">✕</button><div id="mbody"></div></div></div>
 <footer>
  3D model: <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html">BodyParts3D</a>, © The Database Center for Life Science, licenca <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; pripremu modela za preglednik prilagodili smo iz projekta <a href="https://github.com/ashemag/human-atlas">Human Atlas</a> (MIT). Model je pojednostavljen; prikazuje odraslo muško tijelo i služi samo za učenje.
  Regije i mišići: prezentacija tečaja „Glavne mišićne skupine“; vježbe: Modul 5, Dio B (katalog vježbi); čučanj: Modul 3.
@@ -125,67 +127,48 @@ for (const [gid, subs] of Object.entries(MISICI)) for (const s of subs) for (con
 }
 const colOf = gid => SKUPINE.find(g => g.id === gid).boja;
 
-const chipsEl = document.getElementById('chips'), listEl = document.getElementById('list');
+const chipsEl = document.getElementById('chips'), modal = document.getElementById('modal'), mbody = document.getElementById('mbody'), mx = document.getElementById('mx');
 const tip = document.getElementById('tip'), load = document.getElementById('load');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let sel = 0, hov = 0; // 1..8 = indeks skupine
+let sel = 0, hov = 0; // 1..10 = indeks regije
 
-// ---------- Popis skupina i vježbi ----------
+// ---------- Regije ----------
 SKUPINE.forEach((g, i) => {
   const b = document.createElement('button');
   b.className = 'chip'; b.style.color = g.boja; b.setAttribute('aria-pressed', 'false');
-  const done = g.vjezbe.filter(v => v.url).length;
-  b.innerHTML = `<i></i><span style="color:var(--ink)">${g.naziv}</span><small>${g.vjezbe.length}</small>`;
-  b.addEventListener('click', () => select(sel === i + 1 ? 0 : i + 1));
+  b.innerHTML = `<i></i><span style="color:var(--ink)">${g.naziv}</span>`;
+  b.addEventListener('click', () => select(i + 1));
   b.addEventListener('mouseenter', () => { hov = i + 1; });
   b.addEventListener('mouseleave', () => { hov = 0; });
   chipsEl.appendChild(b);
 });
-let tab = 'm', pinMus = 0, hovMus = 0;
-function renderList() {
-  pinMus = hovMus = 0; if (typeof uni !== "undefined") uni.uMus.value = 0;
-  if (!sel) { listEl.classList.remove('on'); listEl.innerHTML = ''; return; }
-  const g = SKUPINE[sel - 1], done = g.vjezbe.filter(v => v.url).length, subs = MISICI[g.id];
-  const nM = subs ? subs.reduce((a, s) => a + s.misici.length, 0) : 0;
-  const t = subs ? tab : 'v';
-  let h = `<h2 style="color:${g.boja}">${g.naziv}</h2><div class="fn">${g.funkcije}</div>`;
-  if (subs) h += `<div class="tabs" role="tablist"><button class="tab" role="tab" data-tab="m" aria-selected="${t === 'm'}">Mišići ${nM}</button><button class="tab" role="tab" data-tab="v" aria-selected="${t === 'v'}">Vježbe ${g.vjezbe.length}</button></div>`;
-  if (t === 'm') {
-    h += `<div class="meta">Prijeđi ili dodirni mišić da ga vidiš na tijelu.</div>` + subs.map(s => (s.pod ? `<div class="sub">${s.pod}</div>` : '<div class="sub"></div>') + `<div class="mgrid">` +
-      s.misici.map(m => m.id
-        ? `<button class="mc" data-m="${m.id}" style="color:${g.boja}" aria-pressed="false"><img alt="${m.hr} (${m.lat}) na 3D modelu" ${thumbs[m.id + g.id] ? `src="${thumbs[m.id + g.id]}"` : ''}><span class="t"><b>${m.hr}</b><i>${m.lat}</i></span></button>`
-        : `<div class="mc na"><span class="ph">Nije u 3D modelu</span><span class="t"><b>${m.hr}</b><i>${m.lat}</i></span></div>`).join('') + '</div>').join('');
-  } else {
-    if (!g.vjezbe.length) h += `<div class="meta">${g.nap || 'Nema vježbi.'}</div>`; else h += `<div class="meta">${g.vjezbe.length} ${g.vjezbe.length > 4 ? 'vježbi' : 'vježbe'} · gotovo ${done}</div><ol>` +
-      g.vjezbe.map(v => v.url
-        ? `<li class="go"><span class="nr">${v.br ?? '·'}</span><a href="${v.url}">${v.naziv}</a><span class="tag">${v.izvor ?? 'otvori'}</span></li>`
-        : `<li class="soon"><span class="nr">${v.br}</span><span>${v.naziv}</span><span class="tag">uskoro</span></li>`).join('') + '</ol>';
-  }
-  listEl.innerHTML = h; listEl.classList.add('on'); listEl.scrollTop = 0;
-  if (t === 'm') fillThumbs();
+// Prozor regije: velike skice mišića, ispod kockice vježbi.
+let lastFocus = null;
+function renderModal() {
+  if (!sel) { if (!modal.hidden) { modal.hidden = true; document.body.style.overflow = ''; lastFocus?.focus?.(); } return; }
+  const g = SKUPINE[sel - 1], subs = MISICI[g.id] || [], nM = subs.reduce((a, s) => a + s.misici.length, 0);
+  let h = `<header class="mh"><h2 id="mh" style="color:${g.boja}">${g.naziv}</h2><p class="fn"><b>Primarne funkcije:</b> ${g.funkcije}</p></header>`;
+  h += `<section><h3>Mišići <small>${nM}</small></h3>` + subs.map(s => (s.pod ? `<div class="sub">${s.pod}</div>` : '') + '<div class="mgrid">' +
+    s.misici.map(m => `<figure class="mc${m.id ? '' : ' na'}" style="color:${g.boja}">` +
+      (m.id ? `<img data-m="${m.id}" alt="${m.hr} (${m.lat}) na 3D modelu tijela">` : '<span class="ph">Nije u 3D modelu</span>') +
+      `<figcaption><b>${m.hr}</b><i>${m.lat}</i></figcaption></figure>`).join('') + '</div>').join('') + '</section>';
+  h += `<section><h3>Vježbe <small>${g.vjezbe.length}</small></h3>` + (g.vjezbe.length ? '<div class="vgrid">' + g.vjezbe.map(v => {
+    const inner = `<span class="vimg">${v.slika ? `<img src="${v.slika}" alt="${v.naziv}">` : `<span class="vnr">${v.br}</span><span class="soon">skica uskoro</span>`}</span>` +
+      `<span class="vt"><span class="vb">${v.br ? 'Vježba ' + v.br : v.izvor}</span><b>${v.naziv}</b></span>`;
+    return v.url ? `<a class="vc go" href="${v.url}" style="color:${g.boja}">${inner}<span class="tag">otvori →</span></a>` : `<div class="vc">${inner}</div>`;
+  }).join('') + '</div>' : `<p class="fn">${g.nap || 'Nema vježbi.'}</p>`) + '</section>';
+  mbody.innerHTML = h;
+  if (modal.hidden) { lastFocus = document.activeElement; modal.hidden = false; document.body.style.overflow = 'hidden'; mx.focus(); }
+  modal.querySelector('.sheet').scrollTop = 0;
+  fillThumbs();
 }
-listEl.addEventListener('click', e => {
-  const tb = e.target.closest('.tab'); if (tb) { tab = tb.dataset.tab; renderList(); return; }
-  const c = e.target.closest('.mc[data-m]'); if (!c) return;
-  const id = +c.dataset.m; pinMus = pinMus === id ? 0 : id;
-  listEl.querySelectorAll('.mc').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.m === pinMus)));
-  showMus();
-});
-listEl.addEventListener('pointerover', e => { const c = e.target.closest('.mc[data-m]'); if (c && e.pointerType === 'mouse') { hovMus = +c.dataset.m; showMus(); } });
-listEl.addEventListener('pointerout', e => { const c = e.target.closest('.mc[data-m]'); if (c && !c.contains(e.relatedTarget)) { hovMus = 0; showMus(); } });
-// Istaknuti mišić na velikom tijelu i okreni tijelo prema njemu.
-function showMus() {
-  const id = hovMus || pinMus; uni.uMus.value = id;
-  if (id) { const m = ALL[id - 1]; uni.uMCol.value.set(SKUPINE[sel - 1].boja);
-    const want = m.pog === 'back' ? Math.PI : m.pog === 'side' ? Math.PI / 2 : 0;
-    angleTo = want + Math.round((angle - want) / (2 * Math.PI)) * 2 * Math.PI; }
-  else focusGroup();
-}
+mx.addEventListener('click', () => select(0));
+modal.addEventListener('click', e => { if (e.target === modal) select(0); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && sel) select(0); });
 function select(i) {
   sel = i;
   [...chipsEl.children].forEach((c, k) => c.setAttribute('aria-pressed', String(k + 1 === sel)));
-  renderList();
-  if (sel && innerWidth <= 820) chipsEl.children[sel - 1].scrollIntoView({ block: 'nearest', inline: 'center', behavior: reduce ? 'auto' : 'smooth' });
+  renderModal();
   focusGroup();
 }
 
@@ -308,7 +291,7 @@ loadBody().catch(() => { load.textContent = '3D model se nije učitao. Skupine s
 
 // ---------- Sličice mišića: isto tijelo, sivo, istaknut jedan mišić ----------
 const thumbs = {}; let ready = false, rt;
-const TW = 300, TH = 400;
+const TW = 420, TH = 560;
 function thumb(m, gid) {
   const key = m.id + gid; if (thumbs[key]) return thumbs[key];
   rt = rt || new THREE.WebGLRenderTarget(TW, TH);
@@ -336,7 +319,7 @@ function thumb(m, gid) {
 }
 function fillThumbs() {
   if (!ready) return;
-  listEl.querySelectorAll('.mc img:not([src])').forEach(img => { img.src = thumb(ALL[+img.closest('.mc').dataset.m - 1], SKUPINE[sel - 1].id); });
+  mbody.querySelectorAll('img[data-m]:not([src])').forEach(img => { img.src = thumb(ALL[+img.dataset.m - 1], SKUPINE[sel - 1].id); });
 }
 
 // ---------- Kamera, okretanje ----------
@@ -391,7 +374,7 @@ new IntersectionObserver(([en]) => { visible = en.isIntersecting; }).observe(can
 const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
-  if (!visible || document.hidden) return;
+  if (!visible || document.hidden || !modal.hidden) return;
   uni.uTime.value = t;
   uni.uT.value += ((sel ? 1 : 0) - uni.uT.value) * (1 - Math.exp(-dt * 6));
   uni.uSel.value = sel || (uni.uT.value > .02 ? uni.uSel.value : 0);

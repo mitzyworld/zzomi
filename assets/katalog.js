@@ -29,7 +29,7 @@ const REG = [
 ];
 
 const VJEZBE = [
-  { naziv: 'Čučanj (squat)', url: 'cucanj/', izvor: 'Modul 3', reg: ['prednja', 'kukovi'] },
+  { naziv: 'Čučanj (squat)', url: 'cucanj/', slika: 'assets/vjezbe/cucanj.jpg', izvor: 'Modul 3', reg: ['prednja', 'kukovi'] },
   { br: 1, naziv: 'Bugarski iskorak (quad fokus)', reg: ['prednja'] },
   { br: 2, naziv: 'Bugarski iskorak (glute fokus)', reg: ['kukovi'] },
   { br: 3, naziv: 'Bugarski split čučanj na Smith spravi (gluteus bias)', reg: ['kukovi'] },

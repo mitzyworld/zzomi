@@ -250,6 +250,7 @@ async function init(){
   const h=new URLSearchParams(location.hash.slice(1));
   if(h.has('t')){play=false;btn();cur=+h.get('t');dirty=true}
   if(h.has('m'))openM(+h.get('m'));
+  if(h.has('bez'))labs.forEach(l=>l.style.display='none');
 }
 // Kamera: bočno s desne strane tijela, 30° prema naprijed (koljena idu udesno, kao u stupcima).
 const AZ=30*Math.PI/180;
