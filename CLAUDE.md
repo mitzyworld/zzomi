@@ -43,11 +43,12 @@ slika(e), Mišićna skupina, dijelovi (ako ih ima), Funkcija, Ostali mišići u 
 
 ## Slike
 
-- Samo slike koje se smiju koristiti: Wikimedia Commons BodyParts3D/Anatomography (CC BY-SA 2.1 JP),
-  Gray's Anatomy (javno dobro). Uvijek navesti izvor ispod slike.
-- Ne koristiti slike iz atlasa, aplikacija ili sajtova (Muscolino, Kenhub, Fitwill, Fitness Programmer...),
-  ni OpenStax (njihova licenca zabranjuje obradu umjetnom inteligencijom).
-- Otvoreno pitanje: slike i mišićne skupine još treba poboljšati.
+- Smije se koristiti sve što je slobodno za ponovnu upotrebu: javno dobro, CC0, CC BY, CC BY-SA i slične
+  otvorene licence (npr. BodyParts3D, Gray's Anatomy, Z-Anatomy, Wikimedia Commons). Prednost ima ono što
+  izgleda kao ostale slike (3D tijelo, sivo, mišić u boji). Navesti izvor kad ga licenca traži.
+- "Besplatno za gledanje" nije isto što i slobodno za korištenje: ne koristiti slike iz atlasa, aplikacija ili
+  sajtova (Muscolino, Kenhub, Fitwill, Fitness Programmer...), ni OpenStax (njihova licenca zabranjuje obradu
+  umjetnom inteligencijom).
 
 ## Kako želim da se radi
 

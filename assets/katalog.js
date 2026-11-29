@@ -2,20 +2,19 @@
 // Vježbe: Modul 5, Dio B (brojevi i nazivi kao u katalogu). Vježba stoji u regiji koju opis
 // u katalogu navodi kao glavnu; kad opis navodi dvije regije, stoji u obje.
 // Čučanj nije u katalogu od 60 vježbi; dolazi iz Modula 3 (temeljni obrasci kretanja).
-// "re" = koji dijelovi 3D modela svijetle za regiju (latissimus, rectus abdominis, quadratus
-// lumborum i multifidus nisu u modelu).
+// "re" = koji dijelovi 3D modela svijetle za regiju.
 const REG = [
   { id: 'prsa', naziv: 'Prsa', boja: '#7d8bff', re: /pectoralis (major|minor)|serratus anterior/i,
     funkcije: 'Fleksija, adukcija, unutarnja rotacija ramena; stabilizacija lopatice' },
-  { id: 'ledja', naziv: 'Leđa', boja: '#38e0b0', re: /trapezius|rhomboid/i, straga: true,
+  { id: 'ledja', naziv: 'Leđa', boja: '#38e0b0', re: /trapezius|rhomboid|latissimus dorsi/i, straga: true,
     funkcije: 'Ekstenzija, adukcija ramena; retrakcija lopatice; ekstenzija kralježnice' },
   { id: 'ramena', naziv: 'Ramena', boja: '#4fc3ff', re: /deltoid|supraspinatus|infraspinatus|teres minor|subscapularis/i,
     funkcije: 'Abdukcija, fleksija, ekstenzija ramena; stabilizacija ramenog zgloba' },
   { id: 'nadlaktica', naziv: 'Nadlaktica', boja: '#c77dff', re: /biceps brachii|triceps brachii|(^|\s)brachialis/i,
     funkcije: 'Fleksija i supinacija (biceps); ekstenzija lakta (triceps)' },
-  { id: 'trbuh', naziv: 'Trbuh', boja: '#ff5fa2', re: /external oblique/i,
+  { id: 'trbuh', naziv: 'Trbuh', boja: '#ff5fa2', re: /external oblique|internal oblique|rectus abdominis|transversus abdominis/i,
     funkcije: 'Fleksija trupa; rotacija; stabilizacija kralježnice i zdjelice' },
-  { id: 'donji', naziv: 'Donji dio leđa', boja: '#f7e463', re: /iliocostalis|longissimus|(^|\s)spinalis/i, straga: true,
+  { id: 'donji', naziv: 'Donji dio leđa', boja: '#f7e463', re: /iliocostalis|longissimus|(^|\s)spinalis|quadratus lumborum|multifidus/i, straga: true,
     funkcije: 'Ekstenzija i lateralna fleksija kralježnice; stabilizacija lumbalnog dijela',
     nap: 'U katalogu vježbi nijedna vježba nema donji dio leđa kao glavnu regiju; uspravljač kralježnice radi kao stabilizator, npr. u čučnju, mrtvom dizanju i hiperekstenziji.' },
   { id: 'kukovi', naziv: 'Kukovi i stražnjica', boja: '#ff6a3d', re: /gluteus|psoas major|iliacus|adductor (magnus|longus|brevis)|pectineus|gracilis/i, straga: true,

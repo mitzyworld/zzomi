@@ -70,7 +70,7 @@ input[type=range]{flex:1;height:44px;accent-color:var(--ink)}
 </div></div>
 </div>
 <div class="key c bot"><span><span class="tg">ITE</span>izotonička ekscentrična</span><span><span class="tg">ITK</span>izotonička koncentrična</span><span><span class="tg">IM</span>izometrička</span></div>
-<p class="ft">Čučanj s vlastitom težinom, ruke ispružene naprijed. Dodirni mišić u popisu da ga istakneš na tijelu, a broj da otvoriš prozor mišića. 3D model: <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html">BodyParts3D</a>, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; pokret je šematski, za učenje.</p>
+<p class="ft">Čučanj s vlastitom težinom, ruke ispružene naprijed. Dodirni mišić u popisu da ga istakneš na tijelu, a broj da otvoriš prozor mišića. 3D model: <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html">BodyParts3D</a>, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, i <a href="https://www.z-anatomy.com/">Z-Anatomy</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; pokret je šematski, za učenje.</p>
 </main>
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="card">
 <button class="x" id="cx" aria-label="Zatvori">✕</button>
@@ -126,7 +126,7 @@ f:['Plantarna fleksija stopala','Gastrocnemius: i fleksija koljena'],o:['Tabansk
 {pog:'back',g:'Duboki mišići leđa',dl:'Tri stupca',
 d:['m. iliocostalis (vanjski)','m. longissimus (srednji)','m. spinalis (unutarnji)'],
 f:['Ekstenzija kralježnice','Drži leđa ravno (u čučnju izometrijski)'],o:['m. multifidus','Četvrtasti slabinski mišić (m. quadratus lumborum)']},
-{pog:'front3',nap:'Na slici je vanjski kosi trbušni mišić; ravni trbušni mišić (m. rectus abdominis) nije u 3D modelu.',g:'Mišići prednjeg trbušnog zida',dl:'Mišići',
+{pog:'front3',g:'Mišići prednjeg trbušnog zida',dl:'Mišići',
 d:['Ravni trbušni mišić (m. rectus abdominis)','Vanjski kosi (m. obliquus externus abdominis)','Unutarnji kosi (m. obliquus internus abdominis)','Poprečni trbušni (m. transversus abdominis)'],
 f:['Fleksija trupa','Stezanje trupa (bracing), u čučnju izometrijski'],o:['Piramidni mišić (m. pyramidalis)']},
 {pog:'side',g:'Mišići sjedalnog predjela (gluteusi)',
@@ -139,7 +139,7 @@ const ul=a=>'<ul>'+a.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>';
 const ov=document.getElementById('ov'),openM=i=>{const m=M[i],d=INF[i];
 document.getElementById('mt').textContent=m[1];document.getElementById('ml').textContent=m[3]+' · '+m[2];
 const img=shot(i);
-document.getElementById('mb').innerHTML=(img?`<div class="pics"><figure><img src="${img}" alt="${esc(m[1])} na 3D modelu tijela"><figcaption>${esc(d.nap||m[2])}</figcaption></figure></div>`:'')+`<h4>Mišićna skupina</h4>${ul([d.g])}`+(d.d?`<h4>${esc(d.dl)}</h4>${ul(d.d)}`:'')+`<h4>Funkcija</h4>${ul(d.f)}<h4>Ostali mišići u skupini</h4>${ul(d.o)}`+`<div class="src">Slika: 3D model BodyParts3D, © The Database Center for Life Science, CC BY 4.0.</div>`;
+document.getElementById('mb').innerHTML=(img?`<div class="pics"><figure><img src="${img}" alt="${esc(m[1])} na 3D modelu tijela"><figcaption>${esc(d.nap||m[2])}</figcaption></figure></div>`:'')+`<h4>Mišićna skupina</h4>${ul([d.g])}`+(d.d?`<h4>${esc(d.dl)}</h4>${ul(d.d)}`:'')+`<h4>Funkcija</h4>${ul(d.f)}<h4>Ostali mišići u skupini</h4>${ul(d.o)}`+`<div class="src">Slika: 3D model BodyParts3D, © The Database Center for Life Science, CC BY 4.0; Z-Anatomy, CC BY-SA 4.0.</div>`;
 ov.classList.add('open');document.getElementById('cx').focus()},closeM=()=>ov.classList.remove('open');
 document.getElementById('cx').addEventListener('click',closeM);ov.addEventListener('click',e=>{if(e.target===ov)closeM()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
 stage.addEventListener('click',e=>{{const o=e.target.closest('.nu.op');if(o){openM(+o.dataset.o);return}}const x=e.target.closest('.it');if(x)setFocus(+x.dataset.i)});
@@ -148,7 +148,7 @@ stage.addEventListener('keydown',e=>{const x=e.target.closest('.it');if(x&&(e.ke
 // ---------- 3D tijelo ----------
 // Mišići iz modela za svaki od 9 mišića (redoslijed kao M).
 const MRE=[/rectus femoris|vastus/i,/gluteus maximus/i,/biceps femoris|semitendinosus|semimembranosus/i,/adductor magnus/i,/gastrocnemius|soleus/i,
-/iliocostalis|longissimus|(^|\s)spinalis/i,/external oblique/i,/gluteus medius/i,/psoas major|iliacus/i];
+/iliocostalis|longissimus|(^|\s)spinalis/i,/external oblique|internal oblique|rectus abdominis|transversus abdominis/i,/gluteus medius/i,/psoas major|iliacus/i];
 // Zglobovi u mirovanju (m; y gore, z naprijed), izmjereno na kostima modela.
 const J={A:[.072,-.02],K:[.458,-.015],H:[.885,-.02],S:[1.375,-.025]};
 const view=document.getElementById('view'),cv=document.getElementById('cv'),ld=document.getElementById('ld');
@@ -185,7 +185,7 @@ async function init(){
   {const c=document.createElement('canvas');c.width=256;c.height=420;const x=c.getContext('2d'),g=x.createRadialGradient(115,150,0,115,150,300);
    g.addColorStop(0,'#1d2a6b');g.addColorStop(.45,'#100c2e');g.addColorStop(1,'#04050c');x.fillStyle=g;x.fillRect(0,0,256,420);
    const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;scene.background=tx}
-  const [meta,buf]=await Promise.all([fetch('../assets/tijelo/tijelo.json').then(r=>r.json()),fetch('../assets/tijelo/tijelo.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})]);
+  const [meta,buf]=await Promise.all([fetch('../assets/tijelo/tijelo.json?v=2026112901').then(r=>r.json()),fetch('../assets/tijelo/tijelo.bin?v=2026112901').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})]);
   const V=meta.vertices,q=new Int16Array(buf,0,V*3),nrm=new Int8Array(buf,meta.nrmOffset,V*3),idx=new Uint16Array(buf,meta.idxOffset,meta.indices);
   const lo=meta.lo,hi=meta.hi,pos=new Float32Array(V*3);
   for(let v=0;v<V;v++)for(let a=0;a<3;a++)pos[v*3+a]=(lo[a]+hi[a])/2+q[v*3+a]/32767*(hi[a]-lo[a])/2;

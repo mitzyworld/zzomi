@@ -11,6 +11,9 @@
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
+    "@gltf-transform/core": "^4.1.1",
+    "@gltf-transform/extensions": "^4.1.1",
+    "draco3dgltf": "^1.5.7",
     "meshoptimizer": "^0.22.0"
   }
 }

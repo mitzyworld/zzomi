@@ -1,6 +1,6 @@
 // Mišići po regijama, kao na prezentaciji tečaja "Glavne mišićne skupine".
 // hr: hrvatski naziv (standardni anatomski; prezentacija navodi samo latinski), lat: latinski naziv,
-// re: dijelovi 3D modela (BodyParts3D); re: null = mišić nije u 3D modelu, tada slika (Gray's Anatomy ili BodyParts3D) + izvor.
+// re: dijelovi 3D modela (BodyParts3D; latissimus, trbušni mišići, quadratus lumborum i multifidus iz Z-Anatomy).
 // pog: smjer gledanja za sliku (front, back, side).
 export const MISICI = {
   prsa: [{ misici: [
@@ -9,7 +9,7 @@ export const MISICI = {
     { hr: 'Prednji nazubljeni mišić', lat: 'm. serratus anterior', re: /serratus anterior/i, pog: 'side' },
   ] }],
   ledja: [{ misici: [
-    { hr: 'Najširi leđni mišić', lat: 'm. latissimus dorsi', re: null, slika: 'assets/misici/latissimus-dorsi.jpg', izvor: 'BodyParts3D/Anatomography, CC BY-SA 2.1 JP' },
+    { hr: 'Najširi leđni mišić', lat: 'm. latissimus dorsi', re: /latissimus dorsi/i, pog: 'back' },
     { hr: 'Trapezasti mišić', lat: 'm. trapezius', re: /trapezius/i, pog: 'back' },
     { hr: 'Rombasti mišići', lat: 'mm. rhomboidei', re: /rhomboid/i, pog: 'back' },
     { hr: 'Uspravljač kralježnice', lat: 'm. erector spinae', re: /iliocostalis|longissimus|(^|\s)spinalis/i, pog: 'back' },
@@ -33,15 +33,15 @@ export const MISICI = {
     { hr: 'Nadlaktični mišić', lat: 'm. brachialis', re: /(^|\s)brachialis/i, pog: 'front' },
   ] }],
   trbuh: [{ misici: [
-    { hr: 'Ravni trbušni mišić', lat: 'm. rectus abdominis', re: null, slika: 'assets/misici/rectus-abdominis.jpg', izvor: "Gray's Anatomy (1918), javno dobro" },
+    { hr: 'Ravni trbušni mišić', lat: 'm. rectus abdominis', re: /rectus abdominis/i, pog: 'front' },
     { hr: 'Vanjski kosi trbušni mišić', lat: 'm. obliquus externus abdominis', re: /external oblique/i, pog: 'side' },
-    { hr: 'Unutarnji kosi trbušni mišić', lat: 'm. obliquus internus abdominis', re: null, slika: 'assets/misici/obliquus-internus.jpg', izvor: "Gray's Anatomy (1918), javno dobro" },
-    { hr: 'Poprečni trbušni mišić', lat: 'm. transversus abdominis', re: null, slika: 'assets/misici/transversus-abdominis.jpg', izvor: "Gray's Anatomy (1918), javno dobro" },
+    { hr: 'Unutarnji kosi trbušni mišić', lat: 'm. obliquus internus abdominis', re: /internal oblique/i, pog: 'side' },
+    { hr: 'Poprečni trbušni mišić', lat: 'm. transversus abdominis', re: /transversus abdominis/i, pog: 'side' },
   ] }],
   donji: [{ misici: [
     { hr: 'Uspravljač kralježnice', lat: 'm. erector spinae', re: /iliocostalis|longissimus|(^|\s)spinalis/i, pog: 'back' },
-    { hr: 'Četvrtasti slabinski mišić', lat: 'm. quadratus lumborum', re: null, slika: 'assets/misici/quadratus-lumborum.jpg', izvor: "Gray's Anatomy (1918), javno dobro" },
-    { hr: 'Mnogorazdijeljeni mišić', lat: 'm. multifidus', re: null, slika: 'assets/misici/multifidus.jpg', izvor: "Gray's Anatomy (1918), javno dobro" },
+    { hr: 'Četvrtasti slabinski mišić', lat: 'm. quadratus lumborum', re: /quadratus lumborum/i, pog: 'back' },
+    { hr: 'Mnogorazdijeljeni mišić', lat: 'm. multifidus', re: /multifidus/i, pog: 'back' },
   ] }],
   kukovi: [
     { pod: 'Gluteusi', misici: [
