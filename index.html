@@ -23,7 +23,7 @@ h1{font-family:Unbounded,Barlow,sans-serif;font-weight:300;font-size:clamp(34px,
 h1 b{font-weight:600;background:linear-gradient(90deg,#fff 0%,#9fe3ff 45%,#c7a6ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .lead{color:var(--mut);margin:0;font-size:clamp(15px,1.6vw,18px);max-width:34ch}
 .load{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--mut);font-size:14px;letter-spacing:.2em;text-transform:uppercase;pointer-events:none;transition:opacity .6s}
-.panel{position:absolute;right:clamp(12px,2.4vw,32px);top:50%;transform:translateY(-50%);width:min(360px,34vw);max-height:calc(100svh - 48px);display:flex;flex-direction:column;gap:10px}
+.panel{position:absolute;right:clamp(12px,2.4vw,32px);top:50%;transform:translateY(-50%);width:min(400px,36vw);max-height:calc(100svh - 48px);display:flex;flex-direction:column;gap:10px}
 .chips{display:flex;flex-direction:column;gap:6px}
 .chip{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);cursor:pointer;font-weight:500;transition:border-color .25s,background .25s,transform .25s}
 .chip i{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:0 0 12px currentColor;background:currentColor}
@@ -50,6 +50,18 @@ h1 b{font-weight:600;background:linear-gradient(90deg,#fff 0%,#9fe3ff 45%,#c7a6f
 .hint{position:absolute;left:clamp(16px,3.2vw,40px);bottom:clamp(14px,2.4vw,28px);color:var(--mut);font-size:13px;pointer-events:none}
 footer{padding:28px clamp(16px,3.2vw,40px) 36px;color:var(--mut);font-size:12.5px;border-top:1px solid var(--line);line-height:1.6}
 footer a{color:var(--mut)}
+.tabs{display:flex;gap:6px;margin:8px 0 4px}
+.tab{all:unset;cursor:pointer;padding:7px 14px;border-radius:999px;border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--mut)}
+.tab[aria-selected=true]{color:#fff;border-color:rgba(255,255,255,.5);background:rgba(255,255,255,.07)}
+.tab:focus-visible,.mc:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.sub{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:14px 0 6px}
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mc{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:rgba(0,0,0,.25);display:flex;flex-direction:column;transition:border-color .2s}
+.mc img,.mc .ph{width:100%;aspect-ratio:3/4;display:block;background:#05060d;object-fit:cover}
+.mc .t{padding:7px 9px 9px}
+.mc b{display:block;font-size:13.5px;line-height:1.2;font-weight:600;color:var(--ink)}
+.mc i{display:block;font-size:12px;color:var(--mut);margin-top:2px}
+.mc:hover,.mc[aria-pressed=true]{border-color:currentColor}
 @media (max-width:820px){
  .stage{height:auto;min-height:0;display:flex;flex-direction:column}
  .canvasWrap{position:relative;height:68svh;min-height:420px}
@@ -62,7 +74,10 @@ footer a{color:var(--mut)}
  .chip:hover{transform:none}
  .hint{left:16px;bottom:10px}
 }
-@media (min-width:821px){.canvasWrap{position:absolute;inset:0}}
+@media (min-width:821px){.canvasWrap{position:absolute;inset:0}
+ .chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .chip{padding:8px 12px;font-size:14.5px}
+ .chip:hover{transform:none}}
 @media (prefers-reduced-motion:reduce){.chip{transition:none}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -96,6 +111,10 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { SKUPINE } from './assets/katalog.js';
+import { MISICI } from './assets/misici.js';
+// Svi definirani mišići u jednom popisu; id (1..N) je i oznaka u 3D modelu.
+const ALL = [];
+for (const [gid, subs] of Object.entries(MISICI)) for (const s of subs) for (const m of s.misici) { m.id = ALL.length + 1; m.grp = gid; ALL.push(m); }
 
 const chipsEl = document.getElementById('chips'), listEl = document.getElementById('list');
 const tip = document.getElementById('tip'), load = document.getElementById('load');
@@ -113,14 +132,43 @@ SKUPINE.forEach((g, i) => {
   b.addEventListener('mouseleave', () => { hov = 0; });
   chipsEl.appendChild(b);
 });
+let tab = 'm', pinMus = 0, hovMus = 0;
 function renderList() {
+  pinMus = hovMus = 0; if (typeof uni !== "undefined") uni.uMus.value = 0;
   if (!sel) { listEl.classList.remove('on'); listEl.innerHTML = ''; return; }
-  const g = SKUPINE[sel - 1], done = g.vjezbe.filter(v => v.url).length;
-  listEl.innerHTML = `<h2 style="color:${g.boja}">${g.naziv}</h2><div class="meta">${g.vjezbe.length} ${g.vjezbe.length > 4 ? 'vježbi' : 'vježbe'} · gotovo ${done}</div><ol>` +
-    g.vjezbe.map(v => v.url
-      ? `<li class="go"><span class="nr">${v.br ?? '·'}</span><a href="${v.url}">${v.naziv}</a><span class="tag">${v.izvor ?? 'otvori'}</span></li>`
-      : `<li class="soon"><span class="nr">${v.br}</span><span>${v.naziv}</span><span class="tag">uskoro</span></li>`).join('') + '</ol>';
-  listEl.classList.add('on');
+  const g = SKUPINE[sel - 1], done = g.vjezbe.filter(v => v.url).length, subs = MISICI[g.id];
+  const nM = subs ? subs.reduce((a, s) => a + s.misici.length, 0) : 0;
+  const t = subs ? tab : 'v';
+  let h = `<h2 style="color:${g.boja}">${g.naziv}</h2>`;
+  if (subs) h += `<div class="tabs" role="tablist"><button class="tab" role="tab" data-tab="m" aria-selected="${t === 'm'}">Mišići ${nM}</button><button class="tab" role="tab" data-tab="v" aria-selected="${t === 'v'}">Vježbe ${g.vjezbe.length}</button></div>`;
+  if (t === 'm') {
+    h += `<div class="meta">Prijeđi ili dodirni mišić da ga vidiš na tijelu.</div>` + subs.map(s => `<div class="sub">${s.pod}</div><div class="mgrid">` +
+      s.misici.map(m => `<button class="mc" data-m="${m.id}" style="color:${g.boja}" aria-pressed="false"><img alt="${m.hr} (${m.lat}) na 3D modelu" ${thumbs[m.id] ? `src="${thumbs[m.id]}"` : ''}><span class="t"><b>${m.hr}</b><i>${m.lat}</i></span></button>`).join('') + '</div>').join('');
+  } else {
+    h += `<div class="meta">${g.vjezbe.length} ${g.vjezbe.length > 4 ? 'vježbi' : 'vježbe'} · gotovo ${done}</div><ol>` +
+      g.vjezbe.map(v => v.url
+        ? `<li class="go"><span class="nr">${v.br ?? '·'}</span><a href="${v.url}">${v.naziv}</a><span class="tag">${v.izvor ?? 'otvori'}</span></li>`
+        : `<li class="soon"><span class="nr">${v.br}</span><span>${v.naziv}</span><span class="tag">uskoro</span></li>`).join('') + '</ol>';
+  }
+  listEl.innerHTML = h; listEl.classList.add('on'); listEl.scrollTop = 0;
+  if (t === 'm') fillThumbs();
+}
+listEl.addEventListener('click', e => {
+  const tb = e.target.closest('.tab'); if (tb) { tab = tb.dataset.tab; renderList(); return; }
+  const c = e.target.closest('.mc'); if (!c) return;
+  const id = +c.dataset.m; pinMus = pinMus === id ? 0 : id;
+  listEl.querySelectorAll('.mc').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.m === pinMus)));
+  showMus();
+});
+listEl.addEventListener('pointerover', e => { const c = e.target.closest('.mc'); if (c && e.pointerType === 'mouse') { hovMus = +c.dataset.m; showMus(); } });
+listEl.addEventListener('pointerout', e => { const c = e.target.closest('.mc'); if (c && !c.contains(e.relatedTarget)) { hovMus = 0; showMus(); } });
+// Istaknuti mišić na velikom tijelu i okreni tijelo prema njemu.
+function showMus() {
+  const id = hovMus || pinMus; uni.uMus.value = id;
+  if (id) { const m = ALL[id - 1]; uni.uMCol.value.set(SKUPINE.find(g => g.id === m.grp).boja);
+    const want = m.pog === 'back' ? Math.PI : m.pog === 'side' ? Math.PI / 2 : 0;
+    angleTo = want + Math.round((angle - want) / (2 * Math.PI)) * 2 * Math.PI; }
+  else focusGroup();
 }
 function select(i) {
   sel = i;
@@ -171,11 +219,11 @@ const nebula2 = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex([[0, 'r
 nebula2.scale.set(2.6, 2.6, 1); nebula2.position.set(-.6, .5, -2.2); scene.add(nebula2);
 
 const body = new THREE.Group(); scene.add(body);
-const uni = { uSel: { value: 0 }, uHov: { value: 0 }, uCol: { value: new THREE.Color() }, uHCol: { value: new THREE.Color() }, uT: { value: 0 }, uTime: { value: 0 } };
-const VERT = `attribute float grp; varying vec3 vN; varying vec3 vV; varying float vG;
-void main(){ vec4 mv = modelViewMatrix * vec4(position,1.); vN = normalize(normalMatrix*normal); vV = normalize(-mv.xyz); vG = grp; gl_Position = projectionMatrix*mv; }`;
+const uni = { uSel: { value: 0 }, uHov: { value: 0 }, uCol: { value: new THREE.Color() }, uHCol: { value: new THREE.Color() }, uT: { value: 0 }, uTime: { value: 0 }, uMus: { value: 0 }, uMCol: { value: new THREE.Color() }, uGray: { value: 0 } };
+const VERT = `attribute float grp; attribute float mus; varying vec3 vN; varying vec3 vV; varying float vG; varying float vMu;
+void main(){ vec4 mv = modelViewMatrix * vec4(position,1.); vN = normalize(normalMatrix*normal); vV = normalize(-mv.xyz); vG = grp; vMu = mus; gl_Position = projectionMatrix*mv; }`;
 const muscleMat = new THREE.ShaderMaterial({ uniforms: uni, vertexShader: VERT, fragmentShader: `
-uniform float uSel,uHov,uT,uTime; uniform vec3 uCol,uHCol; varying vec3 vN; varying vec3 vV; varying float vG;
+uniform float uSel,uHov,uT,uTime,uMus,uGray; uniform vec3 uCol,uHCol,uMCol; varying vec3 vN; varying vec3 vV; varying float vG; varying float vMu;
 void main(){ vec3 n=normalize(vN); if(!gl_FrontFacing) n=-n; float d=max(dot(n,normalize(vec3(.35,.55,.75))),0.); float f=pow(1.-max(dot(n,vV),0.),2.2);
  vec3 base=vec3(.42,.09,.07)*(.28+.72*d)+vec3(1.,.42,.3)*f*.45;
  float on=step(.5,uSel)*(1.-step(.5,abs(vG-uSel))); float ho=step(.5,uHov)*(1.-step(.5,abs(vG-uHov)));
@@ -184,14 +232,19 @@ void main(){ vec3 n=normalize(vN); if(!gl_FrontFacing) n=-n; float d=max(dot(n,n
  vec3 hl=uCol*(.45+.75*d)+uCol*f*2.2+uCol*.25*sin(uTime*2.4)*.5;
  c=mix(c,hl,on*uT);
  c=mix(c,uHCol*(.5+.6*d)+uHCol*f*1.6,ho*(1.-on)*.75);
+ if(uMus>.5){ float mo=1.-step(.5,abs(vMu-uMus)); if(uGray>.5&&mo<.5)discard; vec3 gh=mix(ghost,vec3(.06)*(.4+.6*d)+vec3(.62,.63,.68)*f*.5,uGray); c=mix(gh,uMCol*(.45+.75*d)+uMCol*f*1.8,mo); }
  gl_FragColor=vec4(c,1.); }`, side: THREE.DoubleSide });
 const boneMat = new THREE.ShaderMaterial({ uniforms: uni, vertexShader: VERT, fragmentShader: `
-uniform float uSel,uT; varying vec3 vN; varying vec3 vV;
+uniform float uSel,uT,uGray; varying vec3 vN; varying vec3 vV;
 void main(){ vec3 n=normalize(vN); if(!gl_FrontFacing) n=-n; float d=max(dot(n,normalize(vec3(.35,.55,.75))),0.); float f=pow(1.-max(dot(n,vV),0.),2.);
- vec3 c=vec3(.55,.6,.78)*(.12+.3*d)+vec3(.6,.75,1.)*f*.35; c*=mix(1.,.6,step(.5,uSel)*uT); gl_FragColor=vec4(c,1.); }`, side: THREE.DoubleSide });
+ vec3 c=mix(vec3(.55,.6,.78)*(.12+.3*d)+vec3(.6,.75,1.)*f*.35,vec3(.6,.6,.64)*(.1+.25*d)+vec3(.8)*f*.3,uGray); c*=mix(1.,.6,step(.5,uSel)*uT); gl_FragColor=vec4(c,1.); }`, side: THREE.DoubleSide });
+// Prozirni ostali mišići na sličicama (da se vidi i duboki mišić).
+const ghostMat = new THREE.ShaderMaterial({ uniforms: uni, vertexShader: VERT, fragmentShader: `
+uniform float uGray,uMus; varying vec3 vN; varying vec3 vV; varying float vMu;
+void main(){ if(uGray<.5||abs(vMu-uMus)<.5)discard; vec3 n=normalize(vN); float f=pow(1.-abs(dot(n,vV)),2.2); gl_FragColor=vec4(vec3(.55,.56,.6)*f*.3+vec3(.012),1.); }`, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
 const skinMat = new THREE.ShaderMaterial({ uniforms: uni, vertexShader: VERT, fragmentShader: `
-uniform float uTime; varying vec3 vN; varying vec3 vV;
-void main(){ vec3 n=normalize(vN); float f=pow(1.-abs(dot(n,vV)),3.2); vec3 c=mix(vec3(.25,.55,1.),vec3(.6,.95,1.),f)*f*.8 + vec3(.04,.07,.16)*.15;
+uniform float uTime,uGray; varying vec3 vN; varying vec3 vV;
+void main(){ vec3 n=normalize(vN); float f=pow(1.-abs(dot(n,vV)),3.2); vec3 c=mix(mix(vec3(.25,.55,1.),vec3(.6,.95,1.),f),vec3(.8,.82,.88),uGray)*f*mix(.8,.3,uGray) + mix(vec3(.04,.07,.16),vec3(.05),uGray)*.15;
  gl_FragColor=vec4(c,1.); }`, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.FrontSide });
 
 const centers = []; let fitH = 1.8, mid = new THREE.Vector3();
@@ -203,35 +256,76 @@ async function loadBody() {
   const V = meta.vertices, pos = new Int16Array(buf, 0, V * 3), nrm = new Int8Array(buf, meta.nrmOffset, V * 3), idx = new Uint16Array(buf, meta.idxOffset, meta.indices);
   const grp = new Float32Array(V), gid = Object.fromEntries(SKUPINE.map((g, i) => [g.id, i + 1]));
   const lists = { m: [], k: [], s: [] }, acc = SKUPINE.map(() => [0, 0, 0, 0]);
+  const mus = new Float32Array(V), macc = ALL.map(() => [0, 0, 0, 0]);
   const lo = meta.lo, hi = meta.hi, half = [0, 1, 2].map(a => (hi[a] - lo[a]) / 2), cen = [0, 1, 2].map(a => (hi[a] + lo[a]) / 2);
   for (const p of meta.parts) {
     if (p.n === 'Hair of head') continue;
     const arr = lists[p.s];
     for (let k = 0; k < p.i; k++) arr.push(idx[p.io + k] + p.vo);
+    const mm = p.s === 'm' ? ALL.find(m => m.re.test(p.n)) : null;
+    if (mm) for (let v = p.vo; v < p.vo + p.v; v++) {
+      mus[v] = mm.id; const A = macc[mm.id - 1];
+      for (let a = 0; a < 3; a++) A[a] += pos[v * 3 + a] / 32767 * half[a]; A[3]++;
+    }
     const g = gid[p.g] || 0;
     if (g) for (let v = p.vo; v < p.vo + p.v; v++) {
       grp[v] = g; const A = acc[g - 1];
       for (let a = 0; a < 3; a++) A[a] += cen[a] + pos[v * 3 + a] / 32767 * half[a]; A[3]++;
     }
   }
-  const P = new THREE.BufferAttribute(pos, 3, true), N = new THREE.BufferAttribute(nrm, 3, true), G = new THREE.BufferAttribute(grp, 1);
+  macc.forEach((A, i) => { ALL[i].c = new THREE.Vector3(A[0] / A[3], A[1] / A[3], A[2] / A[3]); });
+  const P = new THREE.BufferAttribute(pos, 3, true), N = new THREE.BufferAttribute(nrm, 3, true), G = new THREE.BufferAttribute(grp, 1), MU = new THREE.BufferAttribute(mus, 1);
   const mk = (list, mat, order) => {
-    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', P); geo.setAttribute('normal', N); geo.setAttribute('grp', G);
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', P); geo.setAttribute('normal', N); geo.setAttribute('grp', G); geo.setAttribute('mus', MU);
     geo.setIndex(new THREE.BufferAttribute(Uint32Array.from(list), 1));
     geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1.8);
     const m = new THREE.Mesh(geo, mat); m.scale.set(...half); m.position.set(...cen); m.renderOrder = order; return m;
   };
   const inner = new THREE.Group();
-  inner.add(mk(lists.k, boneMat, 0)); muscles = mk(lists.m, muscleMat, 1); inner.add(muscles); inner.add(mk(lists.s, skinMat, 2));
+  inner.add(mk(lists.k, boneMat, 0)); muscles = mk(lists.m, muscleMat, 1); inner.add(muscles); inner.add(mk(lists.m, ghostMat, 2)); inner.add(mk(lists.s, skinMat, 2));
   mid.set(cen[0], cen[1], cen[2]); fitH = hi[1] - lo[1];
   inner.position.set(-cen[0], -cen[1], -cen[2]); body.add(inner);
   acc.forEach(A => centers.push(new THREE.Vector3(A[0] / A[3] - cen[0], A[1] / A[3] - cen[1], A[2] / A[3] - cen[2])));
   load.style.opacity = 0; setTimeout(() => load.remove(), 700);
+  ready = true; if (sel) fillThumbs();
   resize(); focusGroup(true);
   const fromHash = SKUPINE.findIndex(g => '#' + g.id === location.hash);
   if (fromHash >= 0) { select(fromHash + 1); angle = angleTo; focusGroup(true); uni.uT.value = 1; }
 }
 loadBody().catch(() => { load.textContent = '3D model se nije učitao. Skupine su u popisu.'; });
+
+// ---------- Sličice mišića: isto tijelo, sivo, istaknut jedan mišić ----------
+const thumbs = {}; let ready = false, rt;
+const TW = 300, TH = 400;
+function thumb(m) {
+  if (thumbs[m.id]) return thumbs[m.id];
+  rt = rt || new THREE.WebGLRenderTarget(TW, TH);
+  const cam = new THREE.PerspectiveCamera(30, TW / TH, .05, 50), c = m.c, dist = .5 / Math.tan(15 * Math.PI / 180);
+  const ty = Math.min(.55, Math.max(-.62, c.y)); // središte kadra (koordinate tijela, sredina tijela = 0)
+  if (m.pog === 'back') cam.position.set(0, ty, -dist); else if (m.pog === 'side') cam.position.set(-dist, ty, c.z); else cam.position.set(0, ty, dist);
+  cam.lookAt(m.pog === 'side' ? c.x : 0, ty, m.pog === 'side' ? c.z : 0);
+  const keep = { r: body.rotation.y, bg: scene.background };
+  body.rotation.y = 0; scene.background = new THREE.Color('#05060d');
+  const hide = scene.children.filter(o => o !== body && o.visible); hide.forEach(o => o.visible = false);
+  const u = { mus: uni.uMus.value, col: uni.uMCol.value.clone(), sel: uni.uSel.value, hov: uni.uHov.value };
+  uni.uMus.value = m.id; uni.uGray.value = 1; uni.uSel.value = 0; uni.uHov.value = 0;
+  uni.uMCol.value.set(SKUPINE.find(g => g.id === m.grp).boja);
+  renderer.setRenderTarget(rt); renderer.render(scene, cam);
+  const px = new Uint8Array(TW * TH * 4); renderer.readRenderTargetPixels(rt, 0, 0, TW, TH, px); renderer.setRenderTarget(null);
+  uni.uMus.value = u.mus; uni.uMCol.value.copy(u.col); uni.uSel.value = u.sel; uni.uHov.value = u.hov; uni.uGray.value = 0;
+  body.rotation.y = keep.r; scene.background = keep.bg; hide.forEach(o => o.visible = true);
+  // Cilj sadrži linearne vrijednosti; prevedi u sRGB za sliku.
+  const cv = document.createElement('canvas'); cv.width = TW; cv.height = TH;
+  const x = cv.getContext('2d'), im = x.createImageData(TW, TH), lut = new Uint8Array(256);
+  for (let i = 0; i < 256; i++) { const v = i / 255; lut[i] = Math.round(255 * (v <= .0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - .055)); }
+  for (let r = 0; r < TH; r++) for (let k = 0; k < TW * 4; k++) { const s = px[(TH - 1 - r) * TW * 4 + k]; im.data[r * TW * 4 + k] = (k & 3) === 3 ? 255 : lut[s]; }
+  x.putImageData(im, 0, 0);
+  return thumbs[m.id] = cv.toDataURL('image/jpeg', .86);
+}
+function fillThumbs() {
+  if (!ready) return;
+  listEl.querySelectorAll('.mc img:not([src])').forEach(img => { img.src = thumb(ALL[+img.closest('.mc').dataset.m - 1]); });
+}
 
 // ---------- Kamera, okretanje ----------
 const BACK = new Set(['ledja', 'hiper', 'listovi']);
