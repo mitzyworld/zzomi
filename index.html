@@ -3,25 +3,301 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Skripta za fitnes instruktore</title>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<title>Anatomija pokreta</title>
+<meta name="description" content="Interaktivna skripta za instruktore fitnesa u teretani: mišići po vježbama.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Unbounded:wght@300;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#121416);--ink:light-dark(#17181a,#ecebe8);--mut:light-dark(#5f6266,#a2a5a9);--line:light-dark(#e3e1dc,#2c3034)}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif}
-main{max-width:720px;margin:0 auto;padding:clamp(20px,5vw,56px) 16px}
-h1{font-size:clamp(30px,6vw,44px);line-height:1.1;margin:0 0 8px;font-weight:600}
-p{color:var(--mut);margin:0 0 28px}
-ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-li{border-bottom:1px solid var(--line)}
-a{display:block;padding:14px 4px;color:var(--ink);text-decoration:none;font-weight:600;font-size:19px}
-a:hover,a:focus-visible{color:#D85A30}
+:root{--bg:#03040a;--ink:#eef1ff;--mut:#9aa3c4;--line:rgba(160,175,255,.16);--glass:rgba(12,15,34,.62);--acc:#7fd6ff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif}
+body{overflow-x:clip}
+a{color:inherit}
+.stage{position:relative;height:100svh;min-height:560px}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+#c:active{cursor:grabbing}
+.top,.panel{z-index:2}
+.top{position:absolute;left:0;top:0;padding:clamp(16px,3.2vw,40px);pointer-events:none;max-width:620px}
+.eyebrow{font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--acc);opacity:.85}
+h1{font-family:Unbounded,Barlow,sans-serif;font-weight:300;font-size:clamp(34px,6.4vw,76px);line-height:.98;margin:.25em 0 .2em;letter-spacing:-.01em}
+h1 b{font-weight:600;background:linear-gradient(90deg,#fff 0%,#9fe3ff 45%,#c7a6ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--mut);margin:0;font-size:clamp(15px,1.6vw,18px);max-width:34ch}
+.load{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--mut);font-size:14px;letter-spacing:.2em;text-transform:uppercase;pointer-events:none;transition:opacity .6s}
+.panel{position:absolute;right:clamp(12px,2.4vw,32px);top:50%;transform:translateY(-50%);width:min(360px,34vw);max-height:calc(100svh - 48px);display:flex;flex-direction:column;gap:10px}
+.chips{display:flex;flex-direction:column;gap:6px}
+.chip{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);cursor:pointer;font-weight:500;transition:border-color .25s,background .25s,transform .25s}
+.chip i{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:0 0 12px currentColor;background:currentColor}
+.chip span{flex:1}
+.chip small{color:var(--mut);font-size:13px}
+.chip:hover{border-color:rgba(200,215,255,.4);transform:translateX(-3px)}
+.chip:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.chip[aria-pressed=true]{border-color:currentColor;background:rgba(20,26,60,.8)}
+.list{border:1px solid var(--line);border-radius:18px;background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:14px 14px 10px;overflow:auto;display:none}
+.list.on{display:block}
+.list h2{font-family:Unbounded,sans-serif;font-weight:600;font-size:18px;margin:0 0 2px}
+.list .meta{color:var(--mut);font-size:13px;margin-bottom:8px}
+.list ol{list-style:none;margin:0;padding:0}
+.list li{display:flex;gap:10px;align-items:baseline;padding:7px 2px;border-top:1px solid var(--line);font-size:15px}
+.list li .nr{color:var(--mut);font-variant-numeric:tabular-nums;width:2.2em;flex:none;text-align:right;font-size:13px}
+.list li.soon{color:#b8bfdc}
+.list li .tag{margin-left:auto;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);flex:none}
+.list li a{text-decoration:none;font-weight:600;flex:1}
+.list li.go{color:#fff}
+.list li.go .tag{color:var(--acc)}
+.list li.go a::after{content:" →";color:var(--acc)}
+.list li.go:hover{background:rgba(127,214,255,.08)}
+.tip{position:absolute;pointer-events:none;padding:4px 10px;border-radius:999px;background:rgba(10,12,28,.85);border:1px solid var(--line);font-size:13px;font-weight:600;white-space:nowrap;transform:translate(12px,12px);display:none}
+.hint{position:absolute;left:clamp(16px,3.2vw,40px);bottom:clamp(14px,2.4vw,28px);color:var(--mut);font-size:13px;pointer-events:none}
+footer{padding:28px clamp(16px,3.2vw,40px) 36px;color:var(--mut);font-size:12.5px;border-top:1px solid var(--line);line-height:1.6}
+footer a{color:var(--mut)}
+@media (max-width:820px){
+ .stage{height:auto;min-height:0;display:flex;flex-direction:column}
+ .canvasWrap{position:relative;height:68svh;min-height:420px}
+ .top{position:relative;padding:20px 16px 0;max-width:none}
+ .panel{position:relative;transform:none;right:auto;top:auto;width:auto;max-height:none;padding:0 16px 20px}
+ .chips{flex-direction:row;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 4px}
+ .chips::-webkit-scrollbar{display:none}
+ .chip{flex:none}
+ .chip small{display:none}
+ .chip:hover{transform:none}
+ .hint{left:16px;bottom:10px}
+}
+@media (min-width:821px){.canvasWrap{position:absolute;inset:0}}
+@media (prefers-reduced-motion:reduce){.chip{transition:none}}
 </style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
-<body><main>
-<h1>Skripta za fitnes instruktore</h1>
-<p>Mišići po vježbama u teretani: uloge, kontrakcije i pokreti zglobova.</p>
-<ul>
-<li><a href="cucanj/">Čučanj (squat)</a></li>
-</ul>
-</main></body>
+<body>
+<div class="stage">
+ <div class="top">
+  <div class="eyebrow">Skripta · instruktor fitnesa u teretani</div>
+  <h1>Anatomija <b>pokreta</b></h1>
+  <p class="lead">Ljudsko tijelo, mišić po mišić. Odaberi mišićnu skupinu i otvori vježbu.</p>
+ </div>
+ <div class="canvasWrap">
+  <canvas id="c" aria-label="3D model ljudskog tijela s mišićnim skupinama" role="img"></canvas>
+  <div class="load" id="load">Učitavam tijelo…</div>
+  <div class="tip" id="tip"></div>
+  <div class="hint" id="hint">Povuci za okretanje · dodirni mišić</div>
+ </div>
+ <div class="panel">
+  <div class="chips" id="chips" role="group" aria-label="Mišićne skupine"></div>
+  <div class="list" id="list" aria-live="polite"></div>
+ </div>
+</div>
+<footer>
+ 3D model: <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html">BodyParts3D</a>, © The Database Center for Life Science, licenca <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; pripremu modela za preglednik prilagodili smo iz projekta <a href="https://github.com/ashemag/human-atlas">Human Atlas</a> (MIT). Model je pojednostavljen; prikazuje odraslo muško tijelo i služi samo za učenje.
+ Vježbe i nazivi: Modul 5, Dio B (katalog vježbi); čučanj: Modul 3.
+</footer>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { SKUPINE } from './assets/katalog.js';
+
+const chipsEl = document.getElementById('chips'), listEl = document.getElementById('list');
+const tip = document.getElementById('tip'), load = document.getElementById('load');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let sel = 0, hov = 0; // 1..8 = indeks skupine
+
+// ---------- Popis skupina i vježbi ----------
+SKUPINE.forEach((g, i) => {
+  const b = document.createElement('button');
+  b.className = 'chip'; b.style.color = g.boja; b.setAttribute('aria-pressed', 'false');
+  const done = g.vjezbe.filter(v => v.url).length;
+  b.innerHTML = `<i></i><span style="color:var(--ink)">${g.naziv}</span><small>${g.vjezbe.length}</small>`;
+  b.addEventListener('click', () => select(sel === i + 1 ? 0 : i + 1));
+  b.addEventListener('mouseenter', () => { hov = i + 1; });
+  b.addEventListener('mouseleave', () => { hov = 0; });
+  chipsEl.appendChild(b);
+});
+function renderList() {
+  if (!sel) { listEl.classList.remove('on'); listEl.innerHTML = ''; return; }
+  const g = SKUPINE[sel - 1], done = g.vjezbe.filter(v => v.url).length;
+  listEl.innerHTML = `<h2 style="color:${g.boja}">${g.naziv}</h2><div class="meta">${g.vjezbe.length} ${g.vjezbe.length > 4 ? 'vježbi' : 'vježbe'} · gotovo ${done}</div><ol>` +
+    g.vjezbe.map(v => v.url
+      ? `<li class="go"><span class="nr">${v.br ?? '·'}</span><a href="${v.url}">${v.naziv}</a><span class="tag">${v.izvor ?? 'otvori'}</span></li>`
+      : `<li class="soon"><span class="nr">${v.br}</span><span>${v.naziv}</span><span class="tag">uskoro</span></li>`).join('') + '</ol>';
+  listEl.classList.add('on');
+}
+function select(i) {
+  sel = i;
+  [...chipsEl.children].forEach((c, k) => c.setAttribute('aria-pressed', String(k + 1 === sel)));
+  renderList();
+  if (sel && innerWidth <= 820) chipsEl.children[sel - 1].scrollIntoView({ block: 'nearest', inline: 'center', behavior: reduce ? 'auto' : 'smooth' });
+  focusGroup();
+}
+
+// ---------- 3D scena ----------
+const canvas = document.getElementById('c');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
+catch (e) { load.textContent = 'Preglednik ne podržava 3D prikaz. Skupine su u popisu.'; throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#03040a');
+const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 200);
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.6, 0.5, 0.3);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+// Zvijezde
+{
+  const N = 2600, p = new Float32Array(N * 3), c = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) {
+    const r = 14 + Math.random() * 50, t = Math.random() * Math.PI * 2, u = Math.random() * 2 - 1, s = Math.sqrt(1 - u * u);
+    p.set([r * s * Math.cos(t), r * u, r * s * Math.sin(t)], i * 3);
+    const k = Math.random(); c.set(k < .15 ? [1, .8, .7] : k < .35 ? [.7, .8, 1] : [1, 1, 1], i * 3);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+  const stars = new THREE.Points(g, new THREE.PointsMaterial({ size: .06, sizeAttenuation: true, vertexColors: true, transparent: true, opacity: .85, depthWrite: false }));
+  stars.name = 'stars'; scene.add(stars);
+}
+// Maglica iza tijela
+function glowTex(stops) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+  const x = cv.getContext('2d'), gr = x.createRadialGradient(128, 128, 0, 128, 128, 128);
+  stops.forEach(([o, col]) => gr.addColorStop(o, col)); x.fillStyle = gr; x.fillRect(0, 0, 256, 256);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const nebula = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex([[0, 'rgba(70,90,255,.55)'], [.45, 'rgba(90,40,160,.22)'], [1, 'rgba(0,0,0,0)']]), depthWrite: false, transparent: true, blending: THREE.AdditiveBlending }));
+nebula.scale.set(4.2, 4.2, 1); nebula.position.set(.25, 0, -1.6); scene.add(nebula);
+const nebula2 = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex([[0, 'rgba(40,200,255,.35)'], [1, 'rgba(0,0,0,0)']]), depthWrite: false, transparent: true, blending: THREE.AdditiveBlending }));
+nebula2.scale.set(2.6, 2.6, 1); nebula2.position.set(-.6, .5, -2.2); scene.add(nebula2);
+
+const body = new THREE.Group(); scene.add(body);
+const uni = { uSel: { value: 0 }, uHov: { value: 0 }, uCol: { value: new THREE.Color() }, uHCol: { value: new THREE.Color() }, uT: { value: 0 }, uTime: { value: 0 } };
+const VERT = `attribute float grp; varying vec3 vN; varying vec3 vV; varying float vG;
+void main(){ vec4 mv = modelViewMatrix * vec4(position,1.); vN = normalize(normalMatrix*normal); vV = normalize(-mv.xyz); vG = grp; gl_Position = projectionMatrix*mv; }`;
+const muscleMat = new THREE.ShaderMaterial({ uniforms: uni, vertexShader: VERT, fragmentShader: `
+uniform float uSel,uHov,uT,uTime; uniform vec3 uCol,uHCol; varying vec3 vN; varying vec3 vV; varying float vG;
+void main(){ vec3 n=normalize(vN); if(!gl_FrontFacing) n=-n; float d=max(dot(n,normalize(vec3(.35,.55,.75))),0.); float f=pow(1.-max(dot(n,vV),0.),2.2);
+ vec3 base=vec3(.42,.09,.07)*(.28+.72*d)+vec3(1.,.42,.3)*f*.45;
+ float on=step(.5,uSel)*(1.-step(.5,abs(vG-uSel))); float ho=step(.5,uHov)*(1.-step(.5,abs(vG-uHov)));
+ vec3 ghost=vec3(.07,.09,.17)*(.4+.6*d)+vec3(.3,.45,.95)*f*.55;
+ vec3 c=mix(base,ghost,step(.5,uSel)*(1.-on)*uT);
+ vec3 hl=uCol*(.45+.75*d)+uCol*f*2.2+uCol*.25*sin(uTime*2.4)*.5;
+ c=mix(c,hl,on*uT);
+ c=mix(c,uHCol*(.5+.6*d)+uHCol*f*1.6,ho*(1.-on)*.75);
+ gl_FragColor=vec4(c,1.); }`, side: THREE.DoubleSide });
+const boneMat = new THREE.ShaderMaterial({ uniforms: uni, vertexShader: VERT, fragmentShader: `
+uniform float uSel,uT; varying vec3 vN; varying vec3 vV;
+void main(){ vec3 n=normalize(vN); if(!gl_FrontFacing) n=-n; float d=max(dot(n,normalize(vec3(.35,.55,.75))),0.); float f=pow(1.-max(dot(n,vV),0.),2.);
+ vec3 c=vec3(.55,.6,.78)*(.12+.3*d)+vec3(.6,.75,1.)*f*.35; c*=mix(1.,.6,step(.5,uSel)*uT); gl_FragColor=vec4(c,1.); }`, side: THREE.DoubleSide });
+const skinMat = new THREE.ShaderMaterial({ uniforms: uni, vertexShader: VERT, fragmentShader: `
+uniform float uTime; varying vec3 vN; varying vec3 vV;
+void main(){ vec3 n=normalize(vN); float f=pow(1.-abs(dot(n,vV)),3.2); vec3 c=mix(vec3(.25,.55,1.),vec3(.6,.95,1.),f)*f*.8 + vec3(.04,.07,.16)*.15;
+ gl_FragColor=vec4(c,1.); }`, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.FrontSide });
+
+const centers = []; let fitH = 1.8, mid = new THREE.Vector3();
+let muscles;
+async function loadBody() {
+  const [meta, buf] = await Promise.all([
+    fetch('assets/tijelo/tijelo.json').then(r => r.json()),
+    fetch('assets/tijelo/tijelo.bin').then(r => { if (!r.ok) throw new Error(); return r.arrayBuffer(); })]);
+  const V = meta.vertices, pos = new Int16Array(buf, 0, V * 3), nrm = new Int8Array(buf, meta.nrmOffset, V * 3), idx = new Uint16Array(buf, meta.idxOffset, meta.indices);
+  const grp = new Float32Array(V), gid = Object.fromEntries(SKUPINE.map((g, i) => [g.id, i + 1]));
+  const lists = { m: [], k: [], s: [] }, acc = SKUPINE.map(() => [0, 0, 0, 0]);
+  const lo = meta.lo, hi = meta.hi, half = [0, 1, 2].map(a => (hi[a] - lo[a]) / 2), cen = [0, 1, 2].map(a => (hi[a] + lo[a]) / 2);
+  for (const p of meta.parts) {
+    if (p.n === 'Hair of head') continue;
+    const arr = lists[p.s];
+    for (let k = 0; k < p.i; k++) arr.push(idx[p.io + k] + p.vo);
+    const g = gid[p.g] || 0;
+    if (g) for (let v = p.vo; v < p.vo + p.v; v++) {
+      grp[v] = g; const A = acc[g - 1];
+      for (let a = 0; a < 3; a++) A[a] += cen[a] + pos[v * 3 + a] / 32767 * half[a]; A[3]++;
+    }
+  }
+  const P = new THREE.BufferAttribute(pos, 3, true), N = new THREE.BufferAttribute(nrm, 3, true), G = new THREE.BufferAttribute(grp, 1);
+  const mk = (list, mat, order) => {
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', P); geo.setAttribute('normal', N); geo.setAttribute('grp', G);
+    geo.setIndex(new THREE.BufferAttribute(Uint32Array.from(list), 1));
+    geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1.8);
+    const m = new THREE.Mesh(geo, mat); m.scale.set(...half); m.position.set(...cen); m.renderOrder = order; return m;
+  };
+  const inner = new THREE.Group();
+  inner.add(mk(lists.k, boneMat, 0)); muscles = mk(lists.m, muscleMat, 1); inner.add(muscles); inner.add(mk(lists.s, skinMat, 2));
+  mid.set(cen[0], cen[1], cen[2]); fitH = hi[1] - lo[1];
+  inner.position.set(-cen[0], -cen[1], -cen[2]); body.add(inner);
+  acc.forEach(A => centers.push(new THREE.Vector3(A[0] / A[3] - cen[0], A[1] / A[3] - cen[1], A[2] / A[3] - cen[2])));
+  load.style.opacity = 0; setTimeout(() => load.remove(), 700);
+  resize(); focusGroup(true);
+  const fromHash = SKUPINE.findIndex(g => '#' + g.id === location.hash);
+  if (fromHash >= 0) { select(fromHash + 1); angle = angleTo; focusGroup(true); uni.uT.value = 1; }
+}
+loadBody().catch(() => { load.textContent = '3D model se nije učitao. Skupine su u popisu.'; });
+
+// ---------- Kamera, okretanje ----------
+const BACK = new Set(['ledja', 'hiper', 'listovi']);
+let angle = 0, angleTo = null, camY = 0, camYTo = 0, dist = 6, distTo = 6, spin = reduce ? 0 : .16;
+function baseDist() { const vf = THREE.MathUtils.degToRad(camera.fov) / 2; const w = innerWidth > 820 ? 1.18 : 1.14; return fitH * w / 2 / Math.tan(vf); }
+function focusGroup(now) {
+  const bd = baseDist();
+  if (sel && centers[sel - 1]) {
+    const back = BACK.has(SKUPINE[sel - 1].id), want = back ? Math.PI : 0;
+    angleTo = want + Math.round((angle - want) / (2 * Math.PI)) * 2 * Math.PI;
+    camYTo = centers[sel - 1].y * .35; distTo = bd * .9;
+    uni.uCol.value.set(SKUPINE[sel - 1].boja);
+  } else { angleTo = null; camYTo = 0; distTo = bd; }
+  if (now) { camY = camYTo; dist = distTo; }
+}
+// Povlačenje za okretanje
+let drag = null;
+canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, a: angle, moved: false }; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointermove', e => {
+  if (drag) { const dx = e.clientX - drag.x; if (Math.abs(dx) > 4) drag.moved = true; angle = drag.a + dx * .008; angleTo = null; return; }
+  if (e.pointerType === 'mouse') hoverPick(e);
+});
+canvas.addEventListener('pointerup', e => { const d = drag; drag = null; if (d && !d.moved) { const g = pick(e); select(g && g !== sel ? g : 0); } });
+canvas.addEventListener('pointerleave', () => { if (!drag) { tip.style.display = 'none'; hov = 0; } });
+
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function pick(e) {
+  if (!muscles) return 0;
+  const r = canvas.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hit = ray.intersectObject(muscles, false)[0];
+  return hit ? muscles.geometry.attributes.grp.getX(hit.face.a) : 0;
+}
+let lastPick = 0;
+function hoverPick(e) {
+  const now = performance.now(); if (now - lastPick < 70) return; lastPick = now;
+  const g = pick(e); hov = g;
+  if (g) { const r = canvas.getBoundingClientRect(); tip.textContent = SKUPINE[g - 1].naziv; tip.style.color = SKUPINE[g - 1].boja; tip.style.left = (e.clientX - r.left) + 'px'; tip.style.top = (e.clientY - r.top) + 'px'; tip.style.display = 'block'; canvas.style.cursor = 'pointer'; }
+  else { tip.style.display = 'none'; canvas.style.cursor = ''; }
+}
+
+function resize() {
+  const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
+  renderer.setSize(w, h, false); composer.setSize(w, h); bloom.setSize(w, h);
+  camera.aspect = w / h; camera.updateProjectionMatrix(); focusGroup(); if (dist === 6) dist = distTo;
+}
+addEventListener('resize', resize); resize();
+
+let visible = true;
+new IntersectionObserver(([en]) => { visible = en.isIntersecting; }).observe(canvas);
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
+  if (!visible || document.hidden) return;
+  uni.uTime.value = t;
+  uni.uT.value += ((sel ? 1 : 0) - uni.uT.value) * (1 - Math.exp(-dt * 6));
+  uni.uSel.value = sel || (uni.uT.value > .02 ? uni.uSel.value : 0);
+  uni.uHov.value = hov; if (hov) uni.uHCol.value.set(SKUPINE[hov - 1].boja);
+  if (!drag) { if (angleTo !== null) angle += (angleTo - angle) * (1 - Math.exp(-dt * 3.2)); else angle += spin * dt; }
+  body.rotation.y = angle;
+  camY += (camYTo - camY) * (1 - Math.exp(-dt * 3)); dist += (distTo - dist) * (1 - Math.exp(-dt * 3));
+  const offX = innerWidth > 820 ? -fitH * .14 : 0; // tijelo malo lijevo od panela
+  camera.position.set(-offX, camY + .05, dist); camera.lookAt(-offX, camY, 0);
+  const st = scene.getObjectByName('stars'); if (st && !reduce) st.rotation.y = t * .006;
+  composer.render();
+});
+</script>
+</body>
 </html>
