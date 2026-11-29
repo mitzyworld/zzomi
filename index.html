@@ -134,8 +134,8 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { SKUPINE } from './assets/katalog.js?v=2026112902';
-import { MISICI } from './assets/misici.js?v=2026112902';
+import { SKUPINE } from './assets/katalog.js?v=2026112903';
+import { MISICI } from './assets/misici.js?v=2026112903';
 // Mišići iz modela u jednom popisu; id (1..N) je i oznaka u 3D modelu.
 // Isti mišić u dvije regije (npr. uspravljač kralježnice) dijeli isti id. id 0 = nije u modelu.
 const ALL = [], KEY = new Map();
@@ -290,8 +290,8 @@ const centers = []; let fitH = 1.8, mid = new THREE.Vector3();
 let muscles;
 async function loadBody() {
   const [meta, buf] = await Promise.all([
-    fetch('assets/tijelo/tijelo.json?v=2026112902').then(r => r.json()),
-    fetch('assets/tijelo/tijelo.bin?v=2026112902').then(r => { if (!r.ok) throw new Error(); return r.arrayBuffer(); })]);
+    fetch('assets/tijelo/tijelo.json?v=2026112903').then(r => r.json()),
+    fetch('assets/tijelo/tijelo.bin?v=2026112903').then(r => { if (!r.ok) throw new Error(); return r.arrayBuffer(); })]);
   const V = meta.vertices, pos = new Int16Array(buf, 0, V * 3), nrm = new Int8Array(buf, meta.nrmOffset, V * 3), idx = new Uint16Array(buf, meta.idxOffset, meta.indices);
   const grp = new Float32Array(V), gid = Object.fromEntries(SKUPINE.map((g, i) => [g.id, i + 1]));
   const lists = { m: [], k: [], s: [] }, acc = SKUPINE.map(() => [0, 0, 0, 0]);

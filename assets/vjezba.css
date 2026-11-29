@@ -1,0 +1,29 @@
+/* Zajednički izgled stranica vježbi: isti svemir kao početna stranica.
+   Raspored (stupci, boje uloga, oznake kontrakcija) dolazi iz same stranice. */
+:root,:root[data-theme]{color-scheme:dark;--bg:#03040a;--ink:#eef1ff;--mut:#9aa3c4;--line:rgba(160,175,255,.16);--tag:#3b4060;--acc:#7fd6ff}
+body{background:#03040a;color:var(--ink)}
+#kosmos{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;
+  background:radial-gradient(60% 50% at 70% 20%,rgba(70,90,255,.16),transparent 70%),radial-gradient(50% 40% at 15% 80%,rgba(140,60,200,.12),transparent 70%),#03040a}
+main{position:relative}
+.nazad{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 12px;margin:0 0 14px;border-radius:999px;
+  color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;letter-spacing:.04em;
+  background:rgba(12,15,36,.55);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:border-color .2s,transform .2s}
+.nazad:hover{border-color:rgba(200,210,255,.45);transform:translateX(-2px)}
+.nazad:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.nazad span{font-size:18px;line-height:1}
+h1{font-family:Unbounded,Barlow,sans-serif;font-weight:600;letter-spacing:-.01em;
+  background:linear-gradient(90deg,#fff 0%,#9fe3ff 55%,#c7a6ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pl{color:var(--mut)}.pl b{color:var(--ink)}
+.sec{background:rgba(12,15,36,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-width:1.5px!important;border-radius:16px}
+.jt{color:var(--mut)}.jt b{color:var(--ink)}
+.tg{background:var(--tag)}
+.view{border:1px solid var(--line);border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+button{background:rgba(12,15,36,.6);color:var(--ink);border-color:var(--line)}
+input[type=range]{accent-color:#9fe3ff}
+.ft{color:var(--mut)}.ft a{color:var(--mut)}
+.nu.op{box-shadow:0 0 0 2px #03040a,0 0 0 3px currentColor}
+.ov{background:rgba(2,3,10,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.card{background:linear-gradient(180deg,rgba(20,24,62,.92),rgba(8,10,28,.95));border:1px solid var(--line);border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.card h2{font-family:Unbounded,Barlow,sans-serif;font-weight:600}
+.pics img{background:#05060d!important}
+.src{border-top-color:var(--line)}
