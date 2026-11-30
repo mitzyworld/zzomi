@@ -85,10 +85,10 @@ const VJEZBE = [
   { br: 54, naziv: 'Jednoručni biceps pregib na klupi / spravi (preacher curl)', url: 'preacher-curl-jednorucni/', slika: 'assets/vjezbe/preacher-curl-jednorucni.jpg', reg: ['nadlaktica'] },
   { br: 55, naziv: 'Biceps pregib EZ šipkom na Scottovoj klupi', url: 'preacher-curl-ez/', slika: 'assets/vjezbe/preacher-curl-ez.jpg', reg: ['nadlaktica'] },
   { br: 56, naziv: 'Sjedeći jednoručni hammer pregib s bučicom', url: 'hammer-curl-sjedeci/', slika: 'assets/vjezbe/hammer-curl-sjedeci.jpg', reg: ['nadlaktica'] },
-  { br: 57, naziv: 'Sklopka za trbuh (V-up / jackknife)', reg: ['trbuh'] },
-  { br: 58, naziv: 'Trbuh na kosoj klupi (decline crunch)', reg: ['trbuh'] },
-  { br: 59, naziv: 'Podizanje nogu na kosoj klupi (decline leg raise)', reg: ['trbuh'] },
-  { br: 60, naziv: 'Sklopka na rubu klupe (bench knee tuck)', reg: ['trbuh'] },
+  { br: 57, naziv: 'Sklopka za trbuh (V-up / jackknife)', url: 'v-up/', slika: 'assets/vjezbe/v-up.jpg', reg: ['trbuh'] },
+  { br: 58, naziv: 'Trbuh na kosoj klupi (decline crunch)', url: 'decline-crunch/', slika: 'assets/vjezbe/decline-crunch.jpg', reg: ['trbuh'] },
+  { br: 59, naziv: 'Podizanje nogu na kosoj klupi (decline leg raise)', url: 'decline-leg-raise/', slika: 'assets/vjezbe/decline-leg-raise.jpg', reg: ['trbuh'] },
+  { br: 60, naziv: 'Sklopka na rubu klupe (bench knee tuck)', url: 'bench-knee-tuck/', slika: 'assets/vjezbe/bench-knee-tuck.jpg', reg: ['trbuh'] },
 ];
 
 export const SKUPINE = REG.map(r => ({ ...r, vjezbe: VJEZBE.filter(v => v.reg.includes(r.id)) }));

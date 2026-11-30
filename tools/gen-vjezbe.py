@@ -5,7 +5,7 @@ import json, os, re
 
 ROOT = os.path.join(os.path.dirname(__file__), '..')
 BASE = open(os.path.join(ROOT, 'tools/sablon-vjezba.html'), encoding='utf-8').read()
-V = 'v=202611300250'
+V = 'v=202611300252'
 
 # ---------- Mišići ----------
 MIS = {
