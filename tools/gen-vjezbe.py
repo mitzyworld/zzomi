@@ -5,7 +5,7 @@ import json, os, re
 
 ROOT = os.path.join(os.path.dirname(__file__), '..')
 BASE = open(os.path.join(ROOT, 'tools/sablon-vjezba.html'), encoding='utf-8').read()
-V = 'v=202611300246'
+V = 'v=202611300250'
 
 # ---------- Mišići ----------
 MIS = {
@@ -538,6 +538,107 @@ VJ += [
       opis='Sjedeći u spravi, jastuci na vanjskoj strani nadlaktica, laktovi savijeni; nadlaktice se podižu u stranu do visine ramena.',
       tijelo=SJ_RAV, ruke={'u': [[-.99, .05, .08], [-.15, -.98, .12]], 'f': [[-.3, .05, .95], [-.05, -.2, .98]]}, kam=KAM_RS,
       oprema=['sjedalo', ['prikvaci', [[4, [-.245, 1.22, 0], [.06, .16, .14]], [6, [.245, 1.22, 0], [.06, .16, .14]]]]], sad=odrucenje()),
+]
+
+
+# ---------- Nadlaktica ----------
+def triceps_ekst(dn, up, nap=''):
+    return [('ag', 'triceps', ('ITE', 'koči fleksiju lakta'), ('ITK', 'ekstenzija lakta' + nap)),
+            ('st', 'latiss', ('IM', 'drži nadlakticu mirno uz tijelo'), ('IM', 'drži nadlakticu mirno uz tijelo')),
+            ('st', 'trbuh', ('IM', 'steže trup'), ('IM', 'steže trup')),
+            ('an', 'biceps', ('–', 'opušten'), ('–', 'opušten'))], \
+           [[('Lakat', 'fleksija')], [('Lakat', 'ekstenzija')]], dn, up
+def pregib(hammer=False):
+    a = ('brahijalni', 'biceps') if hammer else ('biceps', 'brahijalni')
+    return [('ag', a[0], ('ITE', 'koči ekstenziju lakta'), ('ITK', 'fleksija lakta' + (' (neutralni hvat)' if hammer else ''))),
+            ('si', a[1], ('ITE', 'koči ekstenziju lakta'), ('ITK', 'pomaže fleksiji lakta')),
+            ('st', 'pdelt', ('IM', 'drži nadlakticu mirno'), ('IM', 'drži nadlakticu mirno')),
+            ('st', 'trbuh', ('IM', 'steže trup'), ('IM', 'steže trup')),
+            ('an', 'triceps', ('–', 'opušten'), ('–', 'opušten'))], \
+           [[('Lakat', 'ekstenzija')], [('Lakat', 'fleksija')]], '↓ Spuštanje', '↑ Podizanje'
+KAM_RUKE = {'pos': [-1.9, 1.6, 2.0], 'look': [0, 1.08, .15], 'fov': 38}
+NAD = dict(reg='nadlaktica', regn='Nadlaktica', ravan='sagitalna', os='frontalna (poprečna)')
+STOJ10 = {**STOJ, 'trup': 10}
+PUSH_OPREMA = [['blok', [[.12, 2.3, .12, 0, 1.15, .6, 0, 'm']]]]
+PROPOV = lambda strane: ['prikvaci', [[4, [-.2, 1.22, -.07], [.2, .32, .05]]] + ([[6, [.2, 1.22, -.07], [.2, .32, .05]]] if strane == 2 else [])]
+VJ += [
+ dict(slug='triceps-pushdown-sipka', br=50, naziv='Triceps pushdown (ravna šipka)', en='triceps pushdown, straight bar', **NAD,
+      opis='Stojeći ispred gornje kolotura, laktovi uz tijelo i mirni; šipka se gura prema dolje do ispruženih laktova.',
+      tijelo=STOJ10, ruke={'u': [-.12, -.97, .15], 'f': [[-.05, -.99, .12], [-.05, .4, .92]]}, kam=KAM_RUKE,
+      oprema=PUSH_OPREMA + [['sipka_ruke', .45], ['sajla_ruke', {'p': [0, 2.15, .5]}]], sad=triceps_ekst('↑ Vraćanje', '↓ Potisak')),
+ dict(slug='triceps-pushdown-konop', br=51, naziv='Triceps pushdown (konop)', en='triceps pushdown, rope', **NAD,
+      opis='Kao pushdown sa šipkom, ali s konopom: na dnu se krajevi konopa razvlače u stranu, pa se lakat ispruži do kraja.',
+      tijelo=STOJ10, ruke={'u': [-.12, -.97, .15], 'f': [[-.35, -.93, .1], [-.03, .4, .92]]}, kam=KAM_RUKE,
+      oprema=PUSH_OPREMA + [['sajla_ruke', {'p': [0, 2.15, .5], 'kome': 'obje'}]], sad=triceps_ekst('↑ Vraćanje', '↓ Potisak')),
+ dict(slug='triceps-iznad-glave', br=52, naziv='Triceps ekstenzija iznad glave (sajla)', en='overhead cable triceps extension', **NAD,
+      opis='Leđima okrenut kolotura, trup nagnut naprijed, nadlaktice uz glavu; podlaktice se ispružaju naprijed. Duga glava tricepsa je ovdje najviše istegnuta.',
+      tijelo={**STOJ, 'trup': 25, 'noge': {'d': {'ik': [-.13, .072, .25]}, 'l': {'ik': [.13, .072, -.2]}}}, ruke={'u': [-.12, .93, .35], 'f': [[-.05, .93, .37], [-.03, -.55, -.83]]},
+      kam={'pos': [-2.5, 1.6, .9], 'look': [0, 1.2, 0], 'fov': 42}, oprema=[['blok', [[.12, 2.3, .12, 0, 1.15, -.85, 0, 'm']]], ['sajla_ruke', {'p': [0, 1.15, -.78], 'kome': 'obje'}]],
+      sad=triceps_ekst('← Vraćanje', '→ Potisak', ' (duga glava istegnuta)')),
+ dict(slug='incline-curl', br=53, naziv='Biceps pregib bučicama na kosoj klupi', en='incline dumbbell curl', **NAD,
+      opis='Ležeći na kosoj klupi (oko 45°), ruke vise iza linije trupa; pregib bez pomicanja nadlaktica. Biceps je na početku pokreta jače istegnut.',
+      tijelo={'trup': -45, 'kuk': [0, .53, .3], 'noge': [-82, 8, 0]}, ruke={'u': [-.12, -.7, -.7], 'f': [[-.05, .3, .95], [-.12, -.7, -.7]]}, kam=KAM_KOSO, oprema=['klupa', 'bucice'], sad=pregib()),
+ dict(slug='preacher-curl-jednorucni', br=54, naziv='Jednoručni biceps pregib na klupi (preacher curl)', en='single-arm preacher curl', **NAD,
+      opis='Stražnja strana nadlaktice na kosom jastuku Scottove klupe; bučica se podiže bez odizanja lakta od jastuka.',
+      tijelo={**STOJ, 'trup': 15}, ruke={'d': {'u': [-.12, -.5, .86], 'f': [[-.05, .8, .6], [-.1, -.55, .83]]}, 'l': {'u': [-.1, -.45, .89], 'f': [.4, -.2, .9]}}, kam=KAM_RUKE,
+      oprema=[PROPOV(1), ['blok', [[.08, .95, .08, -.1, .47, .45, 0, 'm']]], ['bucice', 'd']], sad=pregib()),
+ dict(slug='preacher-curl-ez', br=55, naziv='Biceps pregib EZ šipkom na Scottovoj klupi', en='EZ-bar preacher curl', **NAD,
+      opis='Obje nadlaktice na kosom jastuku Scottove klupe, EZ šipka u rukama; pregib bez odizanja laktova.',
+      tijelo={**STOJ, 'trup': 15}, ruke={'u': [-.12, -.5, .86], 'f': [[-.05, .8, .6], [-.1, -.55, .83]]}, kam=KAM_RUKE,
+      oprema=[PROPOV(2), ['blok', [[.08, .95, .08, 0, .47, .45, 0, 'm']]], ['sipka_ruke', .6]], sad=pregib()),
+ dict(slug='hammer-curl-sjedeci', br=56, naziv='Sjedeći jednoručni hammer pregib s bučicom', en='seated one-arm hammer curl', **NAD,
+      opis='Sjedeći na klupi, dlan okrenut prema tijelu (neutralni hvat); pregib bez zamaha. Najjače radi brachioradialis s brachialisom.',
+      tijelo={'trup': 2, 'kuk': [0, .5, 0], 'noge': [-85, 5, 0]}, ruke={'d': {'u': [-.1, -.99, .05], 'f': [[-.05, .55, .83], [-.05, -.99, .08]]}, 'l': {'u': [-.1, -.95, .3], 'f': [-.05, -.35, .94]}},
+      kam=KAM_RS, oprema=[['blok', [[.4, .07, .6, 0, .4, -.05, 0], [.08, .38, .08, 0, .19, -.05, 0, 'm']]], ['bucice', 'd']], sad=pregib(True)),
+]
+# ---------- Trbuh ----------
+MIS.update({
+ 'rectus': (['Ravni trbušni mišić', 'm. rectus abdominis', 'Ravni trbušni mišić'], '/rectus abdominis/i',
+   {'pog': 'front', 'g': 'Trbuh', 'f': ['Fleksija trupa (kralježnice)', 'Stražnji nagib zdjelice'], 'o': ['Vanjski i unutarnji kosi trbušni mišić', 'Poprečni trbušni mišić']}),
+ 'kosi': (['Kosi trbušni mišići', 'm. obliquus externus et internus abdominis', 'Vanjski i unutarnji kosi'], '/external oblique|internal oblique/i',
+   {'pog': 'side', 'g': 'Trbuh', 'dl': 'Mišići', 'd': ['Vanjski kosi (m. obliquus externus abdominis)', 'Unutarnji kosi (m. obliquus internus abdominis)'], 'f': ['Rotacija i bočna fleksija trupa', 'Pomažu fleksiji trupa'], 'o': ['Ravni trbušni mišić', 'Poprečni trbušni mišić']}),
+ 'transv': (['Poprečni trbušni mišić', 'm. transversus abdominis', 'Poprečni trbušni mišić'], '/transversus abdominis/i',
+   {'pog': 'side', 'g': 'Trbuh', 'f': ['Steže trbuh i stabilizira slabinski dio (izometrijski)'], 'o': ['Ravni trbušni mišić', 'Kosi trbušni mišići']}),
+})
+def trbuh_trup(st_kuk):
+    return [('ag', 'rectus', ('ITE', 'koči ekstenziju trupa'), ('ITK', 'fleksija trupa')),
+            ('si', 'kosi', ('ITE', 'koče ekstenziju trupa'), ('ITK', 'pomažu fleksiji trupa')),
+            ('st', 'transv', ('IM', 'steže trbuh'), ('IM', 'steže trbuh')),
+            ('st', 'iliopsoas', ('IM', st_kuk), ('IM', st_kuk)),
+            ('an', 'erector', ('–', 'opušten'), ('–', 'opušten'))], \
+           [[('Trup (kralježnica)', 'ekstenzija')], [('Trup (kralježnica)', 'fleksija')]], '↓ Spuštanje', '↑ Podizanje'
+def trbuh_noge(koljeno=False, vup=False):
+    m = [('ag', 'iliopsoas', ('ITE', 'koči ekstenziju kuka'), ('ITK', 'fleksija kuka')),
+         ('ag', 'rectus', ('ITE', 'koči' + (' ekstenziju trupa' if vup else ' prednji nagib zdjelice')), ('ITK', 'fleksija trupa' if vup else 'stražnji nagib zdjelice na kraju pokreta')),
+         ('si', 'kvad', ('ITE', 'rectus femoris koči ekstenziju kuka'), ('ITK', 'rectus femoris pomaže fleksiji kuka')),
+         ('st' if not vup else 'si', 'kosi', ('IM' if not vup else 'ITE', 'steže trup' if not vup else 'koče ekstenziju trupa'), ('IM' if not vup else 'ITK', 'steže trup' if not vup else 'pomažu fleksiji trupa')),
+         ('st', 'transv', ('IM', 'steže trbuh'), ('IM', 'steže trbuh')),
+         ('an', 'erector' if vup else 'glutmax', ('–', 'opušten'), ('–', 'opušten'))]
+    j = [[('Kuk', 'ekstenzija')], [('Kuk', 'fleksija')]]
+    if vup: j = [[('Trup (kralježnica)', 'ekstenzija'), ('Kuk', 'ekstenzija')], [('Trup (kralježnica)', 'fleksija'), ('Kuk', 'fleksija')]]
+    if koljeno: j = [[('Kuk', 'ekstenzija'), ('Koljeno', 'ekstenzija')], [('Kuk', 'fleksija'), ('Koljeno', 'fleksija')]]
+    return m, j, '↓ Spuštanje', '↑ Podizanje'
+TRB = dict(reg='trbuh', regn='Trbuh', ravan='sagitalna', os='frontalna (poprečna)')
+KAM_TRB = {'pos': [-2.7, 1.4, .8], 'look': [0, .5, -.05], 'fov': 44}
+VJ += [
+ dict(slug='v-up', br=57, naziv='Sklopka za trbuh (V-up)', en='V-up / jackknife', **TRB,
+      opis='Ležeći na leđima na podlozi; trup i opružene noge istovremeno se podižu i ruke dodiruju stopala. Na modelu se trup savija kao cjelina, u stvarnosti se kralježnica postupno zaobljuje.',
+      tijelo={'trup': [-40, -90], 'kuk': [0, .13, 0], 'noge': [[-135, -90], [-135, -90], [-135, -90]]},
+      ruke={'u': [[-.1, -.5, .86], [-.15, .99, 0]], 'f': [[-.05, -.5, .86], [-.1, .99, 0]]}, kam=KAM_TRB,
+      oprema=[['blok', [[.6, .02, 1.9, 0, .01, -.1, 0]]]], sad=trbuh_noge(vup=True)),
+ dict(slug='decline-crunch', br=58, naziv='Trbuh na kosoj klupi (decline crunch)', en='decline crunch', **TRB,
+      opis='Ležeći na klupi nagnutoj glavom prema dolje, stopala zakvačena ispod valjka; trup se podiže savijanjem kralježnice. Na modelu se trup okreće kao cjelina.',
+      tijelo={'trup': [-62, -112], 'kuk': [0, .55, 0], 'noge': [-125, -20, -20]}, ruke={'u': [-.35, .3, .88], 'f': [.85, .2, .45]}, kam=KAM_TRB,
+      oprema=[['blok', [[.36, .06, 1.0, 0, .26, -.31, 158], [.08, .5, .08, 0, .25, .1, 0, 'm']]], ['prikvaci', [[1, [0, .12, .08], [.4, .08, .08]], [2, [0, .67, -.1], [.36, .4, .06]]]]],
+      sad=trbuh_trup('drži kukove savijene')),
+ dict(slug='decline-leg-raise', br=59, naziv='Podizanje nogu na kosoj klupi', en='decline leg raise', **TRB,
+      opis='Ležeći na kosoj klupi glavom prema gore, ruke drže ručke iza glave; opružene noge se podižu do okomice, na kraju se zdjelica odiže od klupe.',
+      tijelo={'trup': -70, 'kuk': [0, .7, 0], 'noge': [[-165, -70], [-165, -70], [-165, -70]]}, ruke={'u': [-.4, .9, -.15], 'f': [.2, .9, .3]}, kam=KAM_TRB,
+      oprema=[['blok', [[.36, .06, 1.5, 0, .68, -.1, -160], [.08, .9, .08, 0, .45, -.6, 0, 'm'], [.08, .4, .08, 0, .2, .4, 0, 'm']]]], sad=trbuh_noge()),
+ dict(slug='bench-knee-tuck', br=60, naziv='Sklopka na rubu klupe (bench knee tuck)', en='bench knee tuck', **TRB,
+      opis='Sjedeći na rubu klupe, trup nagnut unatrag, ruke na klupi iza tijela; koljena se privlače prsima i ponovno ispružaju.',
+      tijelo={'trup': [-22, -45], 'kuk': [0, .48, 0], 'noge': [[-150, -80], [-40, -82], [-40, -82]]}, ruke={'u': [-.25, -.9, -.35], 'f': [-.1, -.95, -.3]}, kam=KAM_TRB,
+      oprema=[['blok', [[.4, .07, .7, 0, .4, -.25, 0], [.08, .38, .08, 0, .19, -.25, 0, 'm']]]], sad=trbuh_noge(koljeno=True)),
 ]
 
 def js(o): return json.dumps(o, ensure_ascii=False)
