@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lat povlačenje neutralnim hvatom: mišići</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=Unbounded:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: jasna skripta za učenje, bez ukrasa
+   IDEA: list iz anatomskog atlasa s figurom u sredini
+   PICTURE: 3D tijelo (isto kao na početnoj) izvodi čučanj, mišići obojeni po ulozi i numerirani
+   COLOUR and TYPE: bijelo, četiri boje uloga, sive oznake kontrakcije; Barlow
+   LAYOUT: spuštanje lijevo, figura u sredini, dizanje desno, sekcije poravnate u redovima */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121416);--ink:light-dark(#17181a,#ecebe8);--mut:light-dark(#5f6266,#a2a5a9);--line:light-dark(#e3e1dc,#2c3034);
+--ag:#D85A30;--si:#E39A1E;--st:#1D9E75;--an:#378ADD;--tag:#5F5E5A}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1180px;margin:0 auto;padding:clamp(14px,3vw,36px) clamp(8px,3vw,32px) 40px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 10px;font-weight:600}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:clamp(12px,1.4vw,15px);margin-bottom:6px;align-items:center}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.key.c{color:var(--mut);margin-bottom:clamp(12px,2vw,22px)}
+.key.bot{margin:16px 0 0}
+.pl{font-size:clamp(14px,1.8vw,18px);line-height:1.5;margin:0 0 clamp(12px,2vw,22px)}.pl b{font-weight:600}
+.tg{display:inline-block;background:var(--tag);color:#fff;font-size:.78em;font-weight:600;border-radius:4px;padding:1px 5px;margin-right:5px;line-height:1.35}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr);column-gap:clamp(6px,2vw,28px);row-gap:clamp(6px,1vw,10px);align-items:stretch}
+.fig{grid-column:2;grid-row:1/7}
+.fig .in{position:sticky;top:12px}
+.view{position:relative;width:100%;aspect-ratio:3/5;max-height:82vh;margin:0 auto;border-radius:16px;overflow:hidden;background:radial-gradient(120% 70% at 45% 35%,#1d2a6b 0%,#100c2e 45%,#04050c 100%)}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.view .ld{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9aa3c4;font-size:13px;letter-spacing:.15em;text-transform:uppercase}
+.lab{position:absolute;left:0;top:0;width:clamp(18px,2.2vw,24px);height:clamp(18px,2.2vw,24px);margin:calc(clamp(18px,2.2vw,24px)/-2) 0 0 calc(clamp(18px,2.2vw,24px)/-2);border-radius:50%;border:1.5px solid #fff;color:#fff;font:600 clamp(10px,1.2vw,13px)/1 Barlow,sans-serif;display:flex;align-items:center;justify-content:center;padding:0;cursor:zoom-in;min-width:0;min-height:0;box-shadow:0 0 10px rgba(0,0,0,.5);transition:opacity .2s}
+.ctl{display:flex;gap:8px;align-items:center;margin-top:6px}
+button{font:inherit;font-weight:600;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;min-width:44px;padding:0 10px;cursor:pointer}
+button:focus-visible,.it:focus-visible{outline:3px solid var(--an);outline-offset:2px}
+input[type=range]{flex:1;height:44px;accent-color:var(--ink)}
+.L{grid-column:1}.R{grid-column:3}
+.hd{font-size:clamp(15px,2vw,22px);font-weight:600;align-self:end}
+.jt{font-size:clamp(11px,1.35vw,15px);line-height:1.5}.jt b{font-weight:600}
+.sec{border:2px solid;border-radius:10px;padding:clamp(5px,1vw,12px)}
+.sl{font-size:clamp(11px,1.3vw,14px);font-weight:600;margin-bottom:4px}
+.it{margin-bottom:clamp(6px,1vw,12px);cursor:pointer;line-height:1.3;border-radius:6px}
+.it:last-child{margin-bottom:2px}
+.nu{display:inline-flex;align-items:center;justify-content:center;width:1.35em;height:1.35em;border-radius:50%;color:#fff;font-size:.8em;font-weight:600;margin-right:4px;vertical-align:1px}
+.n{font-size:clamp(11.5px,1.4vw,16px);font-weight:600}
+.l{font-size:clamp(10.5px,1.25vw,14px);font-style:italic;color:var(--mut)}
+.a{font-size:clamp(11px,1.3vw,15px);margin-top:2px}
+.ft{font-size:13px;color:var(--mut);margin-top:20px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:14px;z-index:20}
+.ov.open{display:flex}
+.card{background:var(--bg);border-radius:16px;max-width:640px;width:100%;max-height:92vh;overflow:auto;padding:18px 18px 14px;position:relative}
+.card h2{margin:0;font-size:22px;font-weight:600;line-height:1.15;padding-right:40px}
+.card .lat{font-style:italic;color:var(--mut);margin:2px 0 12px}
+.card .x{position:absolute;top:10px;right:10px}
+.card h4{margin:10px 0 4px;font-size:13px;color:var(--mut);font-weight:600}
+.card ul{margin:0;padding-left:18px}.card li{margin:2px 0;font-size:15px}
+.pics{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 6px}.pics figure{margin:0;flex:1 1 160px;max-width:300px}.pics img{width:100%;height:auto;display:block;border-radius:10px;background:#070914;aspect-ratio:3/4}.pics figcaption{font-size:13px;font-style:italic;color:var(--mut);margin-top:3px}.src{font-size:11.5px;color:var(--mut);margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+.nu.op{cursor:zoom-in;box-shadow:0 0 0 2px var(--bg),0 0 0 3px currentColor}
+</style>
+<link rel="stylesheet" href="../assets/vjezba.css?v=202611300212">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body><canvas id="kosmos" aria-hidden="true" data-mirno></canvas><main>
+<a class="nazad" id="nazad" href="../#ledja"><span aria-hidden="true">←</span> Leđa</a>
+<h1>Lat povlačenje neutralnim hvatom</h1><div class="en">neutral-grip lat pulldown</div>
+<div class="pl"><b>Ravan:</b> sagitalna<br><b>Osa:</b> frontalna (poprečna)</div>
+<div class="leg"><span><span class="tg">ITE</span>izotonička ekscentrična</span><span><span class="tg">ITK</span>izotonička koncentrična</span><span><span class="tg">IM</span>izometrička</span></div>
+<div class="stage" id="stage">
+<div class="fig"><div class="in">
+<div class="view" id="view"><canvas id="cv" role="img" aria-label="3D tijelo izvodi vježbu Lat povlačenje neutralnim hvatom, mišići numerirani i obojeni po ulozi"></canvas><div class="ld" id="ld">Učitavam tijelo…</div></div>
+<div class="ctl"><button id="pp" aria-label="Pauza">❚❚</button><input type="range" id="sl" min="0" max="100" step="1" value="0" aria-label="Dubina spuštanja"></div>
+</div></div>
+</div>
+
+<p class="ft">Sjedeći, bedra ispod jastuka, uska ručka s dlanovima okrenutima jedan prema drugome; laktovi idu dolje uz tijelo prema kukovima. Dodirni mišić u popisu da ga istakneš na tijelu, a broj da otvoriš prozor mišića. 3D model: <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html">BodyParts3D</a>, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, i <a href="https://www.z-anatomy.com/">Z-Anatomy</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; pokret je šematski, za učenje.</p>
+</main>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="card">
+<button class="x" id="cx" aria-label="Zatvori">✕</button>
+<h2 id="mt"></h2><div class="lat" id="ml"></div>
+<div id="mb"></div>
+</div></div>
+<script type="module">
+import * as THREE from 'three';
+const CL={ag:'#D85A30',si:'#E39A1E',st:'#1D9E75',an:'#378ADD'};
+const RN={ag:'Agonisti',si:'Sinergisti',st:'Stabilizatori',an:'Antagonisti'};
+const RO=['ag','si','st','an'];
+const M=[["ag", "Najširi leđni mišić", "m. latissimus dorsi", "Najširi leđni mišić"], ["si", "Dvoglavi mišić nadlaktice", "m. biceps brachii", "Biceps"], ["si", "Nadlaktični i nadlaktično-palčani mišić", "m. brachialis, m. brachioradialis", "Fleksori lakta"], ["si", "Trapezasti i rombasti mišići", "m. trapezius, mm. rhomboidei", "Mišići koji drže lopatice"], ["st", "Trbuh", "m. rectus abdominis, mm. obliqui, m. transversus abdominis", "Mišići prednjeg trbušnog zida"], ["st", "Uspravljač kralježnice", "m. erector spinae", "Duboki mišić leđa"], ["an", "Prednji dio deltoidnog mišića", "m. deltoideus, pars clavicularis", "Deltoidni mišić, prednji dio"]];
+const SIDES=[{"c": "L", "t": "↑ Vraćanje", "j": [["Rame", "fleksija"], ["Lakat", "ekstenzija"]], "m": [["ITE", "koči fleksijau ramena"], ["ITE", "koči ekstenziju lakta"], ["ITE", "koči ekstenziju lakta"], ["ITE", "koče elevaciju lopatica"], ["IM", "steže trup"], ["IM", "drži trup uspravno"], ["–", "opušten"]]}, {"c": "R", "t": "↓ Povlačenje", "j": [["Rame", "ekstenzija"], ["Lakat", "fleksija"]], "m": [["ITK", "ekstenzija ramena"], ["ITK", "fleksija lakta"], ["ITK", "fleksija lakta"], ["ITK", "depresija i retrakcija lopatica"], ["IM", "steže trup"], ["IM", "drži trup uspravno"], ["–", "opušten"]]}];
+const stage=document.getElementById('stage');
+let html='';
+SIDES.forEach(s=>{
+html+=`<div class="${s.c} hd" style="grid-row:1">${s.t}</div>`;
+html+=`<div class="${s.c} jt" style="grid-row:2">${s.j.map(([a,b])=>`<b>${a}:</b> ${b}`).join('<br>')}</div>`;
+RO.forEach((r,ri)=>{html+=`<div class="${s.c} sec" style="grid-row:${ri+3};border-color:${CL[r]}"><div class="sl" style="color:${CL[r]}">${RN[r]}</div>`;
+M.forEach((m,i)=>{if(m[0]!==r)return;const[cd,a]=s.m[i];
+html+=`<div class="it" data-i="${i}" tabindex="0" role="button"><div class="n"><span class="nu op" data-o="${i}" style="background:${CL[r]};color:#fff">${i+1}</span>${m[1]}</div><div class="a"><span class="tg">${cd}</span></div><div class="d">${a}<i>${m[2]}</i></div></div>`});
+html+='</div>'})});
+stage.insertAdjacentHTML('beforeend',html);
+let focus=-1,cur=0;
+const setFocus=i=>{focus=focus===i?-1:i;stage.querySelectorAll('.it').forEach(x=>{x.style.opacity=focus<0||+x.dataset.i===focus?1:.3;x.classList.toggle('on',+x.dataset.i===focus)});labs.forEach((l,k)=>l.style.opacity=focus<0||focus===k?1:.3);dirty=true};
+// Prozor mišića. Slika je isti 3D model; "pog" je smjer gledanja (sprijeda, straga, bočno).
+const INF=[{"pog": "back", "g": "Leđa", "f": ["Ekstenzija i adukcija ramena", "U mrtvom dizanju drži šipku uz tijelo (izometrijski)"], "o": ["Trapezasti mišić (m. trapezius)", "Rombasti mišići (mm. rhomboidei)"]}, {"pog": "front", "g": "Nadlaktica", "dl": "Dvije glave", "d": ["Duga glava", "Kratka glava"], "f": ["Fleksija lakta i supinacija podlaktice", "U flyu drži lakat blago savijen (izometrijski)"], "o": ["Troglavi mišić nadlaktice (m. triceps brachii)", "Nadlaktični mišić (m. brachialis)"]}, {"pog": "front", "g": "Nadlaktica", "dl": "Mišići", "d": ["Nadlaktični mišić (m. brachialis), ispod bicepsa", "Nadlaktično-palčani mišić (m. brachioradialis), na podlaktici"], "f": ["Fleksija lakta (u svakom položaju podlaktice)", "Brachioradialis najjače radi kod neutralnog (hammer) hvata"], "o": ["Dvoglavi mišić nadlaktice (m. biceps brachii)"]}, {"pog": "back", "g": "Leđa", "dl": "Mišići", "d": ["Trapezasti mišić (m. trapezius)", "Rombasti mišići (mm. rhomboidei)"], "f": ["Retrakcija lopatica (skupljanje)", "Drže lopatice skupljene i stabilne"], "o": ["Najširi leđni mišić (m. latissimus dorsi)", "Uspravljač kralježnice (m. erector spinae)"]}, {"pog": "front3", "g": "Trbuh", "dl": "Mišići", "d": ["Ravni trbušni mišić (m. rectus abdominis)", "Vanjski kosi (m. obliquus externus abdominis)", "Unutarnji kosi (m. obliquus internus abdominis)", "Poprečni trbušni (m. transversus abdominis)"], "f": ["Fleksija trupa; rotacija", "Stabilizacija kralježnice i zdjelice (izometrijski)"], "o": []}, {"pog": "back", "g": "Donji dio leđa", "dl": "Tri stupca", "d": ["m. iliocostalis (vanjski)", "m. longissimus (srednji)", "m. spinalis (unutarnji)"], "f": ["Ekstenzija kralježnice", "Drži leđa ravno (izometrijski)"], "o": ["Četvrtasti slabinski mišić (m. quadratus lumborum)", "Mnogorazdijeljeni mišić (m. multifidus)"]}, {"pog": "front", "g": "Ramena", "f": ["Fleksija ramena", "Horizontalna adukcija i unutarnja rotacija ramena"], "o": ["Srednji dio deltoidnog mišića", "Stražnji dio deltoidnog mišića", "Rotacijska manšeta"]}];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ul=a=>'<ul>'+a.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>';
+const ov=document.getElementById('ov'),openM=i=>{const m=M[i],d=INF[i];
+document.getElementById('mt').textContent=m[1];document.getElementById('ml').textContent=m[3]+' · '+m[2];
+const img=shot(i);
+document.getElementById('mb').innerHTML=(img?`<div class="pics"><figure><img src="${img}" alt="${esc(m[1])} na 3D modelu tijela"><figcaption>${esc(d.nap||m[2])}</figcaption></figure></div>`:'')+`<h4>Mišićna skupina</h4>${ul([d.g])}`+(d.d?`<h4>${esc(d.dl)}</h4>${ul(d.d)}`:'')+`<h4>Funkcija</h4>${ul(d.f)}${d.o.length?`<h4>Ostali mišići u skupini</h4>${ul(d.o)}`:''}`+`<div class="src">Slika: 3D model BodyParts3D, © The Database Center for Life Science, CC BY 4.0; Z-Anatomy, CC BY-SA 4.0.</div>`;
+ov.classList.add('open');document.getElementById('cx').focus()},closeM=()=>ov.classList.remove('open');
+document.getElementById('cx').addEventListener('click',closeM);ov.addEventListener('click',e=>{if(e.target===ov)closeM()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
+stage.addEventListener('click',e=>{{const o=e.target.closest('.nu.op');if(o){openM(+o.dataset.o);return}}const x=e.target.closest('.it');if(x)setFocus(+x.dataset.i)});
+stage.addEventListener('keydown',e=>{const x=e.target.closest('.it');if(x&&(e.key==='Enter'||e.key===' ')){e.preventDefault();setFocus(+x.dataset.i)}});
+
+// ---------- 3D tijelo ----------
+// Mišići iz modela za svaki mišić u popisu (redoslijed kao M).
+const MRE=[/latissimus dorsi/i,/biceps brachii/i,/(^|\s)brachialis|brachioradialis/i,/trapezius|rhomboid/i,/rectus abdominis|external oblique|internal oblique|transversus abdominis/i,/iliocostalis|longissimus|(^|\s)spinalis/i,/clavicular part of .*deltoid/i];
+// Zglobovi u mirovanju (m), izmjereno na kostima modela. Noge: (y, z). Ruka (desna, x<0): rame, lakat, zapešće, hvat.
+const J={A:[.072,-.02],K:[.458,-.015],H:[.885,-.02]};
+const view=document.getElementById('view'),cv=document.getElementById('cv'),ld=document.getElementById('ld');
+const sl=document.getElementById('sl'),pp=document.getElementById('pp');
+let renderer,scene,camera,meshes=[],uni,labs=[],cents=[],dirty=true,ready=false,rt,bells=[],props=[],eqUpd=[];
+if(location.hash.includes('solo'))document.body.classList.add('solo');
+const ss=(a,b,v)=>{const t=Math.min(1,Math.max(0,(v-a)/(b-a)));return t*t*(3-2*t)};
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+const SH=V3(-.175,1.37,-.025),EL=V3(-.22,1.115,-.02),WR=V3(-.255,.885,0),GR=V3(-.262,.83,.028);
+// Segmenti: 0/1/2 desno stopalo/potkoljenica/natkoljenica, 3 trup, 4/5 desna nadlaktica/podlaktica, 6/7 lijeva, 8/9/10 lijevo stopalo/potkoljenica/natkoljenica.
+const NSEG=11;
+function weights(x,y){const L=x<0?[0,1,2]:[8,9,10];
+  if(y<.1)return[L[0],L[1],ss(.055,.1,y)];
+  if(y<.5)return[L[1],L[2],ss(.42,.5,y)];
+  return[L[2],3,ss(.84,.97,y)];
+}
+// Ruke: nadlaktica i podlaktica prepoznaju se po imenu; mišići preko lakta i ramena se blago miješaju.
+const UPPER=/deltoid|biceps brachii|triceps brachii|(^|\s)brachialis|coracobrachialis/i;
+const FORE=/brachioradialis|anconeus|supinator|pronator|carpi|palmaris longus|extensor (indicis|digiti)|abductor pollicis longus/i;
+const UPPER_K=/humerus/i,FORE_K=/radius|ulna|scaphoid|lunate|triquetr|pisiform|trapezium|trapezoid|capitate|hamate|metacarpal|finger|thumb|hand/i;
+function armW(n,x,y,bone){
+  const U=x<0?4:6,F=U+1,ax=Math.abs(x);
+  if(bone){if(UPPER_K.test(n))return[U,U,0];if(FORE_K.test(n)&&y>.55)return[F,F,0];return null}
+  if(/deltoid/i.test(n))return[3,U,ss(.12,.19,ax)];
+  if(/pectoralis major/i.test(n))return[3,U,ss(.13,.2,ax)*.9];
+  if(/latissimus|teres major/i.test(n)&&y>1.12)return[3,U,ss(.14,.2,ax)*.8];
+  if(UPPER.test(n)||FORE.test(n))return[U,F,1-ss(1.06,1.16,y)];
+  return null;
+}
+// Postavke vježbe (položaj tijela, put ruku i nogu, kamera, oprema): tools/gen-vjezbe.py.
+// Vrijednost [a,b] znači: a u položaju t=0, b u položaju t=1 (između se glatko mijenja).
+const CFG={"trup": -4, "kuk": [0, 0.5, 0], "noge": {"d": {"a": [-84, 4, 0]}, "l": {"a": [-84, 4, 0]}}, "ruke": {"u": [[-0.3, -0.8, 0.5], [-0.1, 0.98, 0.15]], "f": [[0.08, 0.9, 0.4], [-0.03, 0.99, 0.12]]}, "kam": {"pos": [-2.1, 1.75, 1.9], "look": [0, 1.25, 0], "fov": 42}, "oprema": [["blok", [[0.42, 0.07, 0.42, 0, 0.4, 0.02, 0], [0.08, 0.38, 0.08, 0, 0.19, 0.02, 0, "m"], [0.5, 0.07, 0.12, 0, 0.66, 0.3, 0], [0.1, 2.4, 0.1, 0, 1.2, -0.4, 0, "m"], [0.1, 0.1, 0.55, 0, 2.36, -0.15, 0, "m"]]], ["sipka_ruke", 0.22], ["sajla_ruke", {"p": [0, 2.32, 0.1]}]], "drzi": null};
+const D=Math.PI/180;
+const num=(p,t)=>Array.isArray(p)?p[0]+(p[1]-p[0])*t:p;
+const vec=(p,t)=>Array.isArray(p[0])?V3(...p[0]).lerp(V3(...p[1]),t):V3(...p);
+const H0=V3(0,.885,-.02),HR=V3(-.09,.885,-.02),KR=V3(-.09,.458,-.015),AR=V3(-.085,.072,-.02);
+const mir=v=>V3(-v.x,v.y,v.z);
+const qx=a=>new THREE.Quaternion().setFromAxisAngle(V3(1,0,0),a);
+const qax=(ax,a)=>new THREE.Quaternion().setFromAxisAngle(ax==='y'?V3(0,1,0):V3(0,0,1),a);
+const place=(q,rest,w)=>new THREE.Matrix4().makeTranslation(w.x,w.y,w.z).multiply(new THREE.Matrix4().makeRotationFromQuaternion(q)).multiply(new THREE.Matrix4().makeTranslation(-rest.x,-rest.y,-rest.z));
+// Trup: nagib oko poprečne osi (0 uspravno, + naprijed, -90 leži na leđima), središte kuka u zadanoj točki.
+const torso=t=>place(qx(num(CFG.trup,t)*D),H0,vec(CFG.kuk,t));
+const restU=EL.clone().sub(SH).normalize(),restF=WR.clone().sub(EL).normalize();
+function armMats(t,left,a){
+  const m=v=>left?mir(v):v.clone(),s=m(SH),e=m(EL),R=CFG.ruke,sp=R==='visi'?R:(R.d?(left?R.l:R.d):R);let u,f;
+  if(sp==='visi'){u=V3(-.1,-Math.cos(a),Math.sin(a)).normalize();f=V3(-.03,-Math.cos(a),Math.sin(a)+.1).normalize()}
+  else{const L=p=>Array.isArray(p[0])?V3(...p[0]).normalize().lerp(V3(...p[1]).normalize(),t).normalize():V3(...p).normalize();u=L(sp.u);f=L(sp.f)}
+  const du=m(u),df=m(f);
+  const U=place(new THREE.Quaternion().setFromUnitVectors(m(restU),du),s,s);
+  const e2=e.clone().applyMatrix4(U);
+  const F=place(new THREE.Quaternion().setFromUnitVectors(m(restF),df),e,e2);
+  return[U,F];
+}
+// Noga: zadani kutovi (natkoljenica, potkoljenica, stopalo u prostoru; + odmicanje) ili stopalo na mjestu (koljeno se izračuna).
+function leg(t,side,Mt){
+  const c=CFG.noge,s=side?c.l:c.d,mr=v=>side?mir(v):v.clone();
+  const hR=mr(HR),kR=mr(KR),aR=mr(AR),P=hR.clone().applyMatrix4(Mt);let dT,dS,qF;
+  if(s.ik){const A=vec(s.ik,t),a=.427,b=.386;const e=A.clone().sub(P);const d=Math.min(Math.max(e.length(),.05),a+b-.002);e.normalize();
+    const ca=(a*a+d*d-b*b)/(2*a*d),sa=Math.sqrt(Math.max(0,1-ca*ca)),n=V3(...(s.pol||[0,0,1]));if(side)n.x=-n.x;
+    const m=n.sub(e.clone().multiplyScalar(n.dot(e))).normalize();dT=e.clone().multiplyScalar(ca).add(m.multiplyScalar(sa));
+    const K=P.clone().add(dT.clone().multiplyScalar(a));dS=A.clone().sub(K).normalize();qF=qx(num(s.stop||0,t)*D)}
+  else{const qa=qax(s.os||'z',num(s.abd||0,t)*D*(side?1:-1)),dir=th=>V3(0,-Math.cos(th),-Math.sin(th)).applyQuaternion(qa);
+    dT=dir(num(s.a[0],t)*D);dS=dir(num(s.a[1],t)*D);qF=qa.clone().multiply(qx(num(s.a[2],t)*D))}
+  const MT=place(new THREE.Quaternion().setFromUnitVectors(kR.clone().sub(hR).normalize(),dT),hR,P);
+  const MS=place(new THREE.Quaternion().setFromUnitVectors(aR.clone().sub(kR).normalize(),dS),kR,kR.clone().applyMatrix4(MT));
+  const MF=place(qF,aR,aR.clone().applyMatrix4(MS));
+  return[MF,MS,MT];
+}
+const G=torso(0);
+const STAND=Array.from({length:NSEG},()=>new THREE.Matrix4());
+function pose(t){
+  const a=num(CFG.trup,t)*D,Mt=torso(t),[UR,FR]=armMats(t,false,a),[UL,FL]=armMats(t,true,a),R=leg(t,0,Mt),L=leg(t,1,Mt);
+  let S=[R[0],R[1],R[2],Mt,Mt.clone().multiply(UR),Mt.clone().multiply(FR),Mt.clone().multiply(UL),Mt.clone().multiply(FL),L[0],L[1],L[2]];
+  // Visi na šipci (zgibovi): cijelo tijelo se pomakne tako da šake ostanu na zadanoj točki.
+  if(CFG.drzi){const g=GR.clone().applyMatrix4(S[5]).add(mir(GR).applyMatrix4(S[7])).multiplyScalar(.5),d=V3(...CFG.drzi).sub(g),T=new THREE.Matrix4().makeTranslation(d.x,d.y,d.z);S=S.map(M=>T.clone().multiply(M))}
+  return S;
+}
+const VERT=`uniform mat4 uSeg[11]; attribute vec3 sk; attribute float mid; varying vec3 vN; varying vec3 vV; varying float vM;
+void main(){ mat4 A=uSeg[int(sk.x+.5)], B=uSeg[int(sk.y+.5)]; vec4 p=mix(A*vec4(position,1.),B*vec4(position,1.),sk.z);
+ vec3 n=mix(mat3(A)*normal,mat3(B)*normal,sk.z); vec4 mv=modelViewMatrix*p; vN=normalize(normalMatrix*n); vV=normalize(-mv.xyz); vM=mid; gl_Position=projectionMatrix*mv; }`;
+const LIGHT=`float d=max(dot(n,normalize(vec3(.35,.55,.75))),0.); float f=pow(1.-max(dot(n,vV),0.),2.2);`;
+async function init(){
+  renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(26,.6,.05,50);
+  // Pozadina u sceni (svemirski gradijent kao na početnoj); prozirni slojevi se tako zbrajaju na nju.
+  {const c=document.createElement('canvas');c.width=256;c.height=420;const x=c.getContext('2d'),g=x.createRadialGradient(115,150,0,115,150,300);
+   g.addColorStop(0,'#1d2a6b');g.addColorStop(.45,'#100c2e');g.addColorStop(1,'#04050c');x.fillStyle=g;x.fillRect(0,0,256,420);
+   const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;scene.background=tx}
+  const [meta,buf]=await Promise.all([fetch('../assets/tijelo/tijelo.json?v=202611300212').then(r=>r.json()),fetch('../assets/tijelo/tijelo.bin?v=202611300212').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})]);
+  const V=meta.vertices,q=new Int16Array(buf,0,V*3),nrm=new Int8Array(buf,meta.nrmOffset,V*3),idx=new Uint16Array(buf,meta.idxOffset,meta.indices);
+  const lo=meta.lo,hi=meta.hi,pos=new Float32Array(V*3);
+  for(let v=0;v<V;v++)for(let a=0;a<3;a++)pos[v*3+a]=(lo[a]+hi[a])/2+q[v*3+a]/32767*(hi[a]-lo[a])/2;
+  const sk=new Float32Array(V*3),mid=new Float32Array(V),lists={m:[],k:[],s:[]},acc=M.map(()=>[0,0,0,0]);
+  const CELL=.03,grid=new Map(),key=(x,y,z)=>`${Math.floor(x/CELL)},${Math.floor(y/CELL)},${Math.floor(z/CELL)}`,skinParts=[];
+  for(const p of meta.parts){
+    if(p.n==='Hair of head')continue;
+    for(let k=0;k<p.i;k++)lists[p.s].push(idx[p.io+k]+p.vo);
+    if(p.s==='s'){skinParts.push(p);continue}
+    const id=p.s==='m'?MRE.findIndex(r=>r.test(p.n))+1:0;
+    let cx=0,cy=0;for(let v=p.vo;v<p.vo+p.v;v++){cx+=pos[v*3];cy+=pos[v*3+1]}cx/=p.v;cy/=p.v;
+    let rigid=null;
+    if(p.s==='k'){rigid=armW(p.n,cx,cy,true);if(!rigid){const w=weights(cx,cy);rigid=w[2]<.5?[w[0],w[0],0]:[w[1],w[1],0]}}
+    for(let v=p.vo;v<p.vo+p.v;v++){
+      const w=rigid||armW(p.n,pos[v*3],pos[v*3+1],false)||weights(pos[v*3],pos[v*3+1]);sk.set(w,v*3);mid[v]=id;
+      const k=key(pos[v*3],pos[v*3+1],pos[v*3+2]);if(!grid.has(k))grid.set(k,[]);grid.get(k).push(v);
+      if(id){const A=acc[id-1];A[0]+=pos[v*3];A[1]+=pos[v*3+1];A[2]+=pos[v*3+2];A[3]++}
+    }
+  }
+  // Koža: prosjek težina najbližih mišića i kostiju (polumjer 3,5 cm), pa dva najjača segmenta.
+  for(const p of skinParts)for(let v=p.vo;v<p.vo+p.v;v++){
+    const x=pos[v*3],y=pos[v*3+1],z=pos[v*3+2],W=new Array(NSEG).fill(0);let tot=0;
+    const gx=Math.floor(x/CELL),gy=Math.floor(y/CELL),gz=Math.floor(z/CELL);
+    for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(let c=-1;c<=1;c++){const L=grid.get(`${gx+a},${gy+b},${gz+c}`);if(!L)continue;
+      for(let s=0;s<L.length;s+=3){const u=L[s],d=Math.hypot(pos[u*3]-x,pos[u*3+1]-y,pos[u*3+2]-z);if(d>.035)continue;const f=1-d/.035;
+        W[sk[u*3]]+=f*(1-sk[u*3+2]);W[sk[u*3+1]]+=f*sk[u*3+2];tot+=f}}
+    if(!tot){sk.set(weights(x,y),v*3);continue}
+    const o=[...W.keys()].sort((i,j)=>W[j]-W[i]),s2=W[o[0]]+W[o[1]];
+    sk.set([o[0],o[1],W[o[1]]/s2],v*3);
+  }
+  acc.forEach((A,i)=>{const c=[A[0]/A[3],A[1]/A[3],A[2]/A[3]];
+    // Broj ide na desnu stranu tijela (bliže kameri): segment uzimamo iz vrha mišića najbližeg središtu desne strane.
+    let best=-1,bd=9;for(let v=0;v<V;v++){if(mid[v]!==i+1||pos[v*3]>0)continue;const d=Math.hypot(pos[v*3]+Math.abs(c[0]),pos[v*3+1]-c[1],pos[v*3+2]-c[2]);if(d<bd){bd=d;best=v}}
+    const v=best>=0?best:0,w=[sk[v*3],sk[v*3+1],sk[v*3+2]];cents.push({p:new THREE.Vector3(pos[v*3],pos[v*3+1],pos[v*3+2]),seg:w[2]<.5?w[0]:w[1]})});
+  const P=new THREE.BufferAttribute(pos,3),N=new THREE.BufferAttribute(nrm,3,true),SK=new THREE.BufferAttribute(sk,3),MID=new THREE.BufferAttribute(mid,1);
+  const geo=list=>{const g=new THREE.BufferGeometry();g.setAttribute('position',P);g.setAttribute('normal',N);g.setAttribute('sk',SK);g.setAttribute('mid',MID);g.setIndex(new THREE.BufferAttribute(Uint32Array.from(list),1));g.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,.9,0),2);return g};
+  const cols=[new THREE.Color(0,0,0),...M.map(m=>new THREE.Color(CL[m[0]]))];while(cols.length<10)cols.push(new THREE.Color(0,0,0));
+  uni={uSeg:{value:pose(0)},uCol:{value:cols},uAct:{value:new Array(10).fill(0)},uFocus:{value:0},uGray:{value:0}};
+  const GHOST=`vec3 ghost=vec3(.07,.09,.17)*(.4+.6*d)+vec3(.3,.45,.95)*f*.55;`;
+  const mus=new THREE.ShaderMaterial({uniforms:uni,vertexShader:VERT,side:THREE.DoubleSide,fragmentShader:`
+   uniform vec3 uCol[10]; uniform float uAct[10]; uniform float uFocus; varying vec3 vN; varying vec3 vV; varying float vM;
+   void main(){ vec3 n=normalize(vN); if(!gl_FrontFacing)n=-n; ${LIGHT} ${GHOST} int id=int(vM+.5);
+    if(uFocus>.5&&id!=int(uFocus+.5))discard;
+    vec3 c=ghost;
+    if(id>0){ vec3 k=uCol[id]; float a=uAct[id]; c=mix(ghost*1.3,k*(.35+.75*d)+k*f*1.1,a); }
+    gl_FragColor=vec4(c,1.); }`});
+  // Prozirni "duh" ostalih mišića kad je jedan mišić u fokusu.
+  const ghostMat=new THREE.ShaderMaterial({uniforms:uni,vertexShader:VERT,side:THREE.DoubleSide,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fragmentShader:`
+   uniform float uFocus,uGray; varying vec3 vN; varying vec3 vV; varying float vM;
+   void main(){ vec3 n=normalize(vN); if(!gl_FrontFacing)n=-n; ${LIGHT} if(uFocus<.5||int(vM+.5)==int(uFocus+.5))discard;
+    gl_FragColor=vec4(mix(vec3(.25,.4,.9),vec3(.5,.52,.58),uGray)*f*.35+mix(vec3(.02,.03,.07),vec3(.025),uGray),1.); }`});
+  // Kosti kao rendgen (prozirno), da ne vire kroz kožu pri dubokom čučnju.
+  const bone=new THREE.ShaderMaterial({uniforms:uni,vertexShader:VERT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fragmentShader:`
+   uniform float uGray; varying vec3 vN; varying vec3 vV; void main(){ vec3 n=normalize(vN); float f=pow(1.-abs(dot(n,vV)),2.); gl_FragColor=vec4(mix(vec3(.5,.6,.85),vec3(.62,.62,.66),uGray)*(.05+f*.32),1.); }`});
+  const skin=new THREE.ShaderMaterial({uniforms:uni,vertexShader:VERT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fragmentShader:`
+   uniform float uGray; varying vec3 vN; varying vec3 vV; void main(){ vec3 n=normalize(vN); float f=pow(1.-abs(dot(n,vV)),3.2); gl_FragColor=vec4(mix(mix(vec3(.25,.55,1.),vec3(.6,.95,1.),f),vec3(.75,.78,.85),uGray)*f*.75,1.); }`});
+  const add=(list,mat,o)=>{const m=new THREE.Mesh(geo(list),mat);m.renderOrder=o;m.frustumCulled=false;scene.add(m);return m};
+  add(lists.m,mus,0);add(lists.k,bone,1);add(lists.m,ghostMat,2);add(lists.s,skin,3);
+  // Oprema: klupa, bučice, pod (jednostavni oblici, prigušeni da ne odvlače pažnju).
+  scene.add(new THREE.HemisphereLight(0x9fb4ff,0x0a0c1a,1.1));const dl=new THREE.DirectionalLight(0xffffff,1.2);dl.position.set(-1,3,1);scene.add(dl);
+  const metal=new THREE.MeshStandardMaterial({color:0x3a4256,metalness:.6,roughness:.35}),pad=new THREE.MeshStandardMaterial({color:0x1b2135,roughness:.8}),plate=new THREE.MeshStandardMaterial({color:0x2a3045,metalness:.5,roughness:.4});
+  const box=(w,h,d,mat,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);scene.add(o);props.push(o);return o};
+  const W=p=>V3(...p).applyMatrix4(G),A=num(CFG.trup,0)*D,mir3=p=>[-p[0],p[1],p[2]],S0=pose(0);
+  const cyl=(r,mat)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,1,14),mat);scene.add(o);props.push(o);return o};
+  const between=(o,a,b)=>{const d=b.clone().sub(a);o.position.copy(a).add(b).multiplyScalar(.5);o.scale.set(1,Math.max(d.length(),1e-4),1);o.quaternion.setFromUnitVectors(V3(0,1,0),d.normalize())};
+  const post=(p,h)=>{box(.06,h,.06,metal,p.x,h/2,p.z);box(.36,.03,.06,metal,p.x,.015,p.z)};
+  const floor=new THREE.Mesh(new THREE.CircleGeometry(1.3,64),new THREE.MeshBasicMaterial({color:0x6f86ff,transparent:true,opacity:.06}));floor.rotation.x=-Math.PI/2;floor.position.set(0,0,.1);scene.add(floor);props.push(floor);
+  const hip=W([0,.885,-.02]);
+  for(const e of CFG.oprema){const [k,arg]=Array.isArray(e)?e:[e];
+    if(k==='klupa'){
+      if(num(CFG.trup,0)<=-85){const b=box(.3,1.25,.06,pad,0,0,0);b.position.copy(W([0,1.05,-.16]));b.rotation.x=A;post(W([0,.6,-.16]),W([0,.6,-.16]).y-.03);post(W([0,1.5,-.16]),W([0,1.5,-.16]).y-.03)}
+      else{const b=box(.3,.8,.06,pad,0,0,0);b.position.copy(W([0,1.3,-.16]));b.rotation.x=A;
+        const st=box(.3,.06,.4,pad,hip.x,hip.y-.12,hip.z+.1);post(V3(0,0,hip.z+.1),hip.y-.15);
+        const lo=W([0,1.0,-.2]);box(.06,.06,Math.abs(lo.z-hip.z),metal,0,.35,(lo.z+hip.z)/2);post(W([0,1.25,-.2]),W([0,1.25,-.2]).y-.05)}}
+    if(k==='sjedalo'){const b=box(.32,.75,.07,pad,0,0,0);b.position.copy(W([0,1.2,-.17]));b.rotation.x=A;
+      box(.34,.07,.42,pad,hip.x,hip.y-.12,hip.z+.1);post(V3(0,0,hip.z+.1),hip.y-.16);box(.08,1.6,.08,metal,0,.8,W([0,1.2,-.26]).z)}
+    if(k==='bucice')for(let i=0;i<2;i++){if(arg==='d'&&i)continue;const g=new THREE.Group(),h=new THREE.Mesh(new THREE.CylinderGeometry(.014,.014,.16,16),metal);h.rotation.z=Math.PI/2;g.add(h);
+      for(const sx of[-.095,.095]){const pl=new THREE.Mesh(new THREE.CylinderGeometry(.058,.058,.045,6),plate);pl.rotation.z=Math.PI/2;pl.position.x=sx;g.add(pl)}
+      scene.add(g);props.push(g);eqUpd.push((a,b)=>g.position.copy(i?b:a))}
+    if(k==='sipka'){const bar=cyl(.014,metal),pl=[0,1].map(()=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.04,24),plate);p.rotation.z=Math.PI/2;scene.add(p);props.push(p);return p});
+      const r=[cyl(.02,metal),cyl(.02,metal)];let z0=null;
+      eqUpd.push((a,b)=>{const m=a.clone().add(b).multiplyScalar(.5);between(bar,V3(-.7,m.y,m.z),V3(.7,m.y,m.z));pl[0].position.set(-.6,m.y,m.z);pl[1].position.set(.6,m.y,m.z);
+        if(z0===null)z0=m.z;r.forEach((o,i)=>between(o,V3(i?.68:-.68,0,z0),V3(i?.68:-.68,2.05,z0)))})}
+    if(k==='poluge'){for(let i=0;i<2;i++){const p=V3(...(i?mir3(arg):arg)),rod=cyl(.022,metal),hd=cyl(.018,metal);
+      box(.07,p.y,.07,metal,p.x,p.y/2,p.z);eqUpd.push((a,b)=>{const g=i?b:a;between(rod,p,g);between(hd,g.clone().add(V3(0,-.07,0)),g.clone().add(V3(0,.07,0)))})}}
+    if(k==='sajle'){for(let i=0;i<2;i++){const p=V3(...(i?mir3(arg):arg)),c=cyl(.004,new THREE.MeshBasicMaterial({color:0x9fb4ff,transparent:true,opacity:.7})),hd=cyl(.018,metal);
+      box(.1,p.y+.12,.1,metal,p.x+(i?.06:-.06),(p.y+.12)/2,p.z);const pu=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.03,20),plate);pu.rotation.z=Math.PI/2;pu.position.copy(p);scene.add(pu);props.push(pu);
+      eqUpd.push((a,b)=>{const g=i?b:a;between(c,p,g);between(hd,g.clone().add(V3(0,-.06,0)),g.clone().add(V3(0,.06,0)))})}}
+    if(k==='sipka_slobodna'){const bar=cyl(.014,metal),pl=[0,1].map(()=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.05,28),plate);p.rotation.z=Math.PI/2;scene.add(p);props.push(p);return p});
+      eqUpd.push((a,b)=>{const m=a.clone().add(b).multiplyScalar(.5);between(bar,V3(-.8,m.y,m.z),V3(.8,m.y,m.z));pl[0].position.set(-.66,m.y,m.z);pl[1].position.set(.66,m.y,m.z)})}
+    if(k==='smith_ledja'){const bar=cyl(.014,metal),pl=[0,1].map(()=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.04,24),plate);p.rotation.z=Math.PI/2;scene.add(p);props.push(p);return p});
+      const r=[cyl(.02,metal),cyl(.02,metal)];let z0=null;
+      eqUpd.push((a,b,S)=>{const m=V3(0,1.43,-.13).applyMatrix4(S[3]);between(bar,V3(-.7,m.y,m.z),V3(.7,m.y,m.z));pl[0].position.set(-.6,m.y,m.z);pl[1].position.set(.6,m.y,m.z);
+        if(z0===null)z0=m.z;r.forEach((o,i)=>between(o,V3(i?.68:-.68,0,z0),V3(i?.68:-.68,2.1,z0)))})}
+    if(k==='klupa_iza'){box(.42,.42,.34,pad,0,.21,arg);post(V3(0,0,arg),.01)}
+    if(k==='kickback'){const cp=box(.34,.42,.08,pad,0,0,0);cp.position.copy(W([0,1.2,.2]));cp.rotation.x=A;box(.08,cp.position.y,.08,metal,0,cp.position.y/2,cp.position.z+.12);
+      const hd=box(.5,.03,.03,metal,0,0,0);hd.position.copy(W([0,1.0,.42]));
+      const fp=box(.16,.03,.28,plate,0,0,0),rod=cyl(.02,metal),pv=V3(-.1,.62,-.05);
+      eqUpd.push((a,b,S)=>{fp.position.copy(V3(-.085,.0,.04).applyMatrix4(S[0]));fp.quaternion.setFromRotationMatrix(S[0]);between(rod,pv,fp.position)})}
+    if(k==='sajla_gleznja'){const p=V3(...arg),c=cyl(.004,new THREE.MeshBasicMaterial({color:0x9fb4ff,transparent:true,opacity:.7})),cf=cyl(.05,plate);
+      box(.12,1.9,.12,metal,p.x,.95,p.z+.08);const pu=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.03,20),plate);pu.rotation.z=Math.PI/2;pu.position.copy(p);scene.add(pu);props.push(pu);
+      eqUpd.push((a,b,S)=>{const an=AR.clone().applyMatrix4(S[0]).add(V3(0,.04,0));between(c,p,an);between(cf,an.clone().add(V3(0,-.03,0)),an.clone().add(V3(0,.03,0)))})}
+    if(k==='noge_jastuci'){for(let i=0;i<2;i++){const pd=box(.05,.17,.26,pad,0,0,0),rod=cyl(.018,metal),sx=(i?1:-1)*(arg==='van'?1:-1);
+      eqUpd.push((a,b,S)=>{const kn=(i?mir(KR):KR.clone()).applyMatrix4(S[i?10:2]),th=(i?mir(HR):HR.clone()).applyMatrix4(S[i?10:2]);const mid=kn.clone().lerp(th,.25);
+        const dir=kn.clone().sub(th).normalize(),side=V3(0,1,0).cross(dir).normalize().multiplyScalar(-sx*(i?-1:1));
+        pd.position.copy(mid.clone().add(side.multiplyScalar(.09)));pd.rotation.y=Math.atan2(dir.x,dir.z);between(rod,pd.position,V3(pd.position.x*.4,.25,hip.z+.05))})}}
+    if(k==='hiper'){const th=V3(-.09,.7,.1).applyMatrix4(S0[2]),an=AR.clone().applyMatrix4(S0[0]),la=num(CFG.noge.d.a[0],0)*D;
+      const tp=box(.42,.1,.34,pad,0,th.y-.06,th.z+.02);tp.rotation.x=la;const fp=box(.4,.04,.14,plate,0,an.y-.08,an.z-.06);fp.rotation.x=la;
+      between(cyl(.03,metal),V3(0,0,th.z),V3(0,th.y-.1,th.z));between(cyl(.03,metal),V3(0,0,an.z-.05),V3(0,an.y-.1,an.z-.05));box(.08,.04,Math.abs(an.z-th.z),metal,0,.02,(an.z+th.z)/2)}
+    // Općeniti dijelovi: blokovi [š,v,d,x,y,z,nagib°,'m'=metal], jastuci pričvršćeni na dio tijela [segment,[točka],[š,v,d]],
+    // šipka između šaka (duljina), sajla do šaka {p:kolotura, kome:'d'|'l'|'obje'|'sredina'}.
+    if(k==='blok')for(const b of arg){const o=box(b[0],b[1],b[2],b[7]==='m'?metal:pad,b[3],b[4],b[5]);o.rotation.x=(b[6]||0)*D}
+    if(k==='prikvaci')for(const b of arg){const o=box(b[2][0],b[2][1],b[2][2],b[3]==='m'?metal:pad,0,0,0);
+      eqUpd.push((a,c,S)=>{o.position.copy(V3(...b[1]).applyMatrix4(S[b[0]]));o.quaternion.setFromRotationMatrix(S[b[0]])})}
+    if(k==='sipka_ruke'){const bar=cyl(.013,metal),Ln=arg||.6;eqUpd.push((a,b)=>{const m=a.clone().add(b).multiplyScalar(.5),d=b.clone().sub(a);
+      const dir=d.length()>.05?d.normalize():V3(1,0,0);between(bar,m.clone().add(dir.clone().multiplyScalar(-Ln/2)),m.clone().add(dir.multiplyScalar(Ln/2)))})}
+    if(k==='sajla_ruke'){const p=V3(...arg.p),kome=arg.kome||'sredina',mat=new THREE.MeshBasicMaterial({color:0x9fb4ff,transparent:true,opacity:.7});
+      const c=[cyl(.004,mat),cyl(.004,mat)];const pu=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.03,20),plate);pu.rotation.z=Math.PI/2;pu.position.copy(p);scene.add(pu);props.push(pu);
+      eqUpd.push((a,b)=>{const ends=kome==='d'?[a]:kome==='l'?[b]:kome==='obje'?[a,b]:[a.clone().add(b).multiplyScalar(.5)];
+        c.forEach((o,i)=>{o.visible=!!ends[i];if(ends[i])between(o,p,ends[i])})})}
+  }
+  // Brojevi na tijelu (isti brojevi kao u popisu).
+  M.forEach((m,i)=>{const b=document.createElement('button');b.className='lab';b.textContent=i+1;b.style.background=CL[m[0]];b.setAttribute('aria-label',`${i+1}. ${m[1]}: otvori prozor`);b.addEventListener('click',()=>openM(i));view.appendChild(b);labs.push(b)});
+  rt=new THREE.WebGLRenderTarget(480,640,{samples:0});
+  ld.remove();ready=true;resize();
+  // Link može zadati dubinu (#t=0.5) i otvoriti prozor mišića (#m=0).
+  const h=new URLSearchParams(location.hash.slice(1));
+  if(h.has('t')){play=false;btn();cur=+h.get('t');dirty=true}
+  if(h.has('m'))openM(+h.get('m'));
+  if(h.has('bez'))labs.forEach(l=>l.style.display='none');
+}
+// Kamera: bočno s desne strane tijela, 30° prema naprijed (koljena idu udesno, kao u stupcima).
+function aim(cam,dir,ty,dist,tz=0){cam.position.set(dir[0]*dist,ty+dir[1]*dist,tz+dir[2]*dist);cam.lookAt(0,ty,tz)}
+function resize(){if(!ready)return;const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();dirty=true}
+addEventListener('resize',resize);
+// Pomak broja od središta mišića (px, smjer na zaslonu), da se brojevi ne preklapaju.
+const OFF=[[6,-16],[-24,-6],[14,8],[-26,10],[-30,26],[10,-12],[4,30],[-8,18]];
+function frame(t){
+  cur=t;const segs=pose(t);uni.uSeg.value=segs;
+  const act=M.map(m=>({ag:.55+.45*t,si:.45+.4*t,st:.6,an:.15})[m[0]]);
+  // U fokusu: ostali mišići postaju prozirni da se vidi i duboki mišić.
+  uni.uAct.value=[0,...act.map((a,i)=>focus===i?1:a)];uni.uFocus.value=focus+1;
+  // Kamera: s desne strane, iznad glave, pogled niz tijelo.
+  camera.position.set(...CFG.kam.pos);camera.lookAt(...CFG.kam.look);camera.fov=CFG.kam.fov*Math.max(1,.62/camera.aspect);camera.updateProjectionMatrix();
+  const g=GR.clone().applyMatrix4(segs[5]),g2=mir(GR).applyMatrix4(segs[7]);eqUpd.forEach(f=>f(g,g2,segs));
+  renderer.setRenderTarget(null);renderer.render(scene,camera);
+  const w=view.clientWidth,h=view.clientHeight,v=new THREE.Vector3();
+  // Brojevi: pozicija na mišiću, pa razmicanje dok se ne prestanu preklapati.
+  const P=cents.map((c,i)=>{v.copy(c.p).applyMatrix4(segs[c.seg]).project(camera);return[(v.x+1)/2*w+OFF[i][0]*.5,(1-v.y)/2*h+OFF[i][1]*.5]});
+  for(let it=0;it<12;it++)for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const dx=P[j][0]-P[i][0],dy=P[j][1]-P[i][1],d=Math.hypot(dx,dy)||1,m=26;if(d<m){const k=(m-d)/2/d;P[i][0]-=dx*k;P[i][1]-=dy*k;P[j][0]+=dx*k;P[j][1]+=dy*k}}
+  P.forEach((q,i)=>labs[i].style.transform=`translate(${q[0]}px,${q[1]}px)`);
+  sl.value=Math.round(t*100);
+}
+// Slika za prozor mišića: isti model, mirni stav, istaknut samo taj mišić.
+const shots={};
+function shot(i){
+  if(!ready)return null;if(shots[i])return shots[i];
+  const cam=new THREE.PerspectiveCamera(24,.75,.05,50),d=INF[i].pog,c=cents[i].p;
+  const dir=d==='front'?[0,.05,1]:d==='back'?[0,.08,-1]:d==='front3'?[-.5,.05,.87]:[-1,.05,-.25];
+  const ty=Math.min(1.2,Math.max(.45,c.y)),dist=1.05/(2*Math.tan(12*Math.PI/180));
+  aim(cam,dir,ty,dist);
+  const keepSeg=uni.uSeg.value,keepAct=uni.uAct.value;
+  uni.uSeg.value=STAND;props.forEach(b=>b.visible=false);uni.uFocus.value=i+1;uni.uGray.value=1;uni.uAct.value=[0,...M.map(()=>1)];
+  renderer.setRenderTarget(rt);renderer.render(scene,cam);
+  const px=new Uint8Array(480*640*4);renderer.readRenderTargetPixels(rt,0,0,480,640,px);
+  renderer.setRenderTarget(null);
+  uni.uSeg.value=keepSeg;props.forEach(b=>b.visible=true);uni.uAct.value=keepAct;uni.uGray.value=0;dirty=true;
+  const c2=document.createElement('canvas');c2.width=480;c2.height=640;const x=c2.getContext('2d'),im=x.createImageData(480,640);
+  for(let r=0;r<640;r++)im.data.set(px.subarray((639-r)*480*4,(640-r)*480*4),r*480*4);
+  x.putImageData(im,0,0);return shots[i]=c2.toDataURL('image/jpeg',.88);
+}
+let play=!matchMedia('(prefers-reduced-motion: reduce)').matches,t0=performance.now(),visible=true;
+new IntersectionObserver(([e])=>{visible=e.isIntersecting}).observe(view);
+const fz=p=>p<.08?0:p<.46?(1-Math.cos(Math.PI*(p-.08)/.38))/2:p<.56?1:(1+Math.cos(Math.PI*(p-.56)/.44))/2;
+const btn=()=>{pp.textContent=play?'❚❚':'▶';pp.setAttribute('aria-label',play?'Pauza':'Pusti')};
+pp.addEventListener('click',()=>{play=!play;t0=performance.now();btn()});
+sl.addEventListener('input',()=>{play=false;btn();cur=sl.value/100;dirty=true});
+const loop=now=>{requestAnimationFrame(loop);if(!ready||!visible||document.hidden)return;
+  if(play){cur=fz(((now-t0)/5000)%1);dirty=true}
+  if(dirty){dirty=false;frame(cur)}};
+btn();requestAnimationFrame(loop);
+init().catch(()=>{ld.textContent='3D model se nije učitao.'});
+</script>
+<script src="../assets/kosmos.js?v=202611300212"></script>
+<script>/* Natrag: ako je došla s početne, vrati se tamo (s istom regijom). */
+{const n=document.getElementById('nazad'),r=document.referrer;try{const u=new URL(r);if(u.origin===location.origin&&u.pathname===new URL('../',location.href).pathname&&u.hash){n.href='../'+u.hash;n.lastChild.textContent=' Natrag'}}catch(e){}}</script>
+</body>
+</html>

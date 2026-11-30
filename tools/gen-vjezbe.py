@@ -5,7 +5,7 @@ import json, os, re
 
 ROOT = os.path.join(os.path.dirname(__file__), '..')
 BASE = open(os.path.join(ROOT, 'tools/sablon-vjezba.html'), encoding='utf-8').read()
-V = 'v=202611300208'
+V = 'v=202611300212'
 
 # ---------- Mišići ----------
 MIS = {
@@ -371,6 +371,97 @@ VJ += [
       tijelo={'trup': -2, 'kuk': [[0, .55, 0], [0, .5, 0]], 'noge': [-88, 2, [32, -22]]}, ruke={'u': [-.2, -.6, .78], 'f': [-.05, -.4, .92]}, kam=KAM_SJ_BOK,
       oprema=[['blok', [[.42, .07, .42, 0, .37, .1, 0], [.08, .36, .08, 0, .18, .1, 0, 'm'], [.42, .06, .16, 0, .05, .43, 0, 'm']]], ['prikvaci', [[2, [0, .5, .09], [.42, .07, .16]]]]],
       sad=listovi(None, ' (naglasak na soleus)')),
+]
+
+
+# ---------- Leđa ----------
+MIS.update({
+ 'mdelt': (['Srednji dio deltoidnog mišića', 'm. deltoideus, pars acromialis', 'Deltoidni mišić, srednji dio'], '/acromial part of .*deltoid/i',
+   {'pog': 'side', 'g': 'Ramena', 'f': ['Abdukcija ramena (odručenje)'], 'o': ['Prednji dio deltoidnog mišića', 'Stražnji dio deltoidnog mišića', 'Rotacijska manšeta']}),
+ 'brahijalni': (['Nadlaktični i nadlaktično-palčani mišić', 'm. brachialis, m. brachioradialis', 'Fleksori lakta'], '/(^|\\s)brachialis|brachioradialis/i',
+   {'pog': 'front', 'g': 'Nadlaktica', 'dl': 'Mišići', 'd': ['Nadlaktični mišić (m. brachialis), ispod bicepsa', 'Nadlaktično-palčani mišić (m. brachioradialis), na podlaktici'],
+    'f': ['Fleksija lakta (u svakom položaju podlaktice)', 'Brachioradialis najjače radi kod neutralnog (hammer) hvata'], 'o': ['Dvoglavi mišić nadlaktice (m. biceps brachii)']}),
+})
+def povlacenje(sirok):
+    rame = ('abdukcija', 'adukcija') if sirok else ('fleksija', 'ekstenzija')
+    return [('ag', 'latiss', ('ITE', f'koči {rame[0]}u ramena'), ('ITK', f'{rame[1]} ramena')),
+            ('si', 'biceps', ('ITE', 'koči ekstenziju lakta'), ('ITK', 'fleksija lakta')),
+            ('si', 'brahijalni', ('ITE', 'koči ekstenziju lakta'), ('ITK', 'fleksija lakta')),
+            ('si', 'lopatice', ('ITE', 'koče elevaciju lopatica'), ('ITK', 'depresija i retrakcija lopatica')),
+            ('st', 'trbuh', ('IM', 'steže trup'), ('IM', 'steže trup')),
+            ('st', 'erector', ('IM', 'drži trup uspravno'), ('IM', 'drži trup uspravno')),
+            ('an', 'mdelt' if sirok else 'pdelt', ('–', 'opušten'), ('–', 'opušten'))], \
+           [[('Rame', rame[0]), ('Lakat', 'ekstenzija')], [('Rame', rame[1]), ('Lakat', 'fleksija')]], '↑ Vraćanje', '↓ Povlačenje'
+def veslanje(dn='← Vraćanje', up='→ Povlačenje', sirok=False, trbuh='steže trup'):
+    rame = ('horizontalna adukcija', 'horizontalna abdukcija') if sirok else ('fleksija', 'ekstenzija')
+    return [('ag', 'latiss', ('ITE', 'koči ' + ('pomicanje ruku naprijed' if sirok else 'fleksiju ramena')), ('ITK', ('pomaže ' if sirok else '') + 'ekstenzij' + ('i' if sirok else 'a') + ' ramena')),
+            ('ag', 'lopatice', ('ITE', 'koče protrakciju lopatica'), ('ITK', 'retrakcija lopatica')),
+            ('si', 'sdelt', ('ITE', 'koči ' + rame[0] + ('u' if not sirok else '')), ('ITK', rame[1] + ' ramena')),
+            ('si', 'biceps', ('ITE', 'koči ekstenziju lakta'), ('ITK', 'fleksija lakta')),
+            ('st', 'erector', ('IM', 'drži leđa ravno'), ('IM', 'drži leđa ravno')),
+            ('st', 'trbuh', ('IM', trbuh), ('IM', trbuh)),
+            ('an', 'prsni', ('–', 'opušten'), ('–', 'opušten'))], \
+           [[('Rame', rame[0]), ('Lakat', 'ekstenzija'), ('Lopatica', 'protrakcija')], [('Rame', rame[1]), ('Lakat', 'fleksija'), ('Lopatica', 'retrakcija')]], dn, up
+def zgibovi():
+    m, j, dn, up = povlacenje(False)
+    return [x for x in m if x[1] != 'erector'], j, '↓ Spuštanje', '↑ Podizanje'
+
+LED = dict(reg='ledja', regn='Leđa')
+SAG = dict(ravan='sagitalna', os='frontalna (poprečna)')
+FRO = dict(ravan='frontalna', os='sagitalna')
+LP_TIJELO = {'trup': -4, 'kuk': [0, .5, 0], 'noge': [-84, 4, 0]}
+LP_OPREMA = ['blok', [[.42, .07, .42, 0, .4, .02, 0], [.08, .38, .08, 0, .19, .02, 0, 'm'], [.5, .07, .12, 0, .66, .3, 0], [.1, 2.4, .1, 0, 1.2, -.4, 0, 'm'], [.1, .1, .55, 0, 2.36, -.15, 0, 'm']]]
+KAM_LP = {'pos': [-2.1, 1.75, 1.9], 'look': [0, 1.25, 0], 'fov': 42}
+def lp(bar, sajla=True):
+    return [LP_OPREMA, ['sipka_ruke', bar]] + ([['sajla_ruke', {'p': [0, 2.32, .1]}]] if sajla else [])
+VESL_TIJELO = {'trup': [0, 22], 'kuk': [0, .42, 0], 'noge': {'d': {'ik': [-.13, .3, .74], 'stop': -62}, 'l': {'ik': [.13, .3, .74], 'stop': -62}}}
+VESL_OPREMA = [['blok', [[.36, .06, 1.0, 0, .33, -.15, 0], [.08, .3, .08, 0, .15, -.15, 0, 'm'], [.5, .42, .05, 0, .26, .84, 0, 'm']]], ['sajla_ruke', {'p': [0, .42, 1.2]}]]
+KAM_VESL = {'pos': [-2.4, 1.5, 1.4], 'look': [0, .65, .3], 'fov': 44}
+VJ += [
+ dict(slug='lat-iza-glave', br=23, naziv='Lat povlačenje širokim hvatom iza glave', en='behind-the-neck lat pulldown', **LED, **FRO,
+      opis='Sjedeći, bedra ispod jastuka, široki hvat; šipka se povlači iza glave do vrata. Traži dobru pokretljivost ramena; mnogi treneri radije biraju povlačenje ispred glave.',
+      tijelo=LP_TIJELO, ruke={'u': [[-.85, -.4, -.32], [-.45, .89, -.05]], 'f': [[.05, .95, -.3], [-.15, .99, -.05]]}, kam=KAM_LP, oprema=lp(1.0), sad=povlacenje(True)),
+ dict(slug='lat-neutralni-hvat', br=24, naziv='Lat povlačenje neutralnim hvatom', en='neutral-grip lat pulldown', **LED, **SAG,
+      opis='Sjedeći, bedra ispod jastuka, uska ručka s dlanovima okrenutima jedan prema drugome; laktovi idu dolje uz tijelo prema kukovima.',
+      tijelo=LP_TIJELO, ruke={'u': [[-.3, -.8, .5], [-.1, .98, .15]], 'f': [[.08, .9, .4], [-.03, .99, .12]]}, kam=KAM_LP, oprema=lp(.22), sad=povlacenje(False)),
+ dict(slug='lat-pothvat', br=25, naziv='Lat povlačenje pothvatom', en='underhand (supinated) lat pulldown', **LED, **SAG,
+      opis='Sjedeći, hvat u širini ramena s dlanovima prema sebi (supinirani hvat); biceps radi više nego kod širokog hvata.',
+      tijelo=LP_TIJELO, ruke={'u': [[-.4, -.78, .45], [-.18, .97, .15]], 'f': [[.05, .92, .35], [-.08, .99, .1]]}, kam=KAM_LP, oprema=lp(.6), sad=povlacenje(False)),
+ dict(slug='chest-supported-row', br=26, naziv='Chest-supported row', en='chest-supported machine row', **LED, **SAG,
+      opis='Sjedeći, prsa naslonjena na jastuk sprave; ručke se povlače unatrag dok se lopatice ne skupe, trup se ne pomiče.',
+      tijelo={'trup': 12, 'kuk': [0, .5, 0], 'noge': [-82, 2, 0]}, ruke={'u': [[-.4, -.5, -.75], [-.1, -.15, .98]], 'f': [[.04, -.1, .99], [-.03, -.1, .99]]},
+      kam={'pos': [-2.4, 1.5, 1.6], 'look': [0, .85, .25], 'fov': 44},
+      oprema=[['blok', [[.42, .07, .42, 0, .4, .02, 0], [.08, .38, .08, 0, .19, .02, 0, 'm'], [.08, 1.3, .08, 0, .65, .72, 0, 'm']]], ['prikvaci', [[3, [0, 1.2, .2], [.36, .45, .07]]]], ['poluge', [-.32, .95, 1.05]]],
+      sad=veslanje()),
+ dict(slug='high-row', br=27, naziv='High Row / Lat pulldown na spravi', en='high row machine', **LED, **SAG,
+      opis='Sjedeći, bedra ispod jastuka; ručke se povlače odozgo-naprijed prema dolje i unatrag, svaka ruka na svojoj poluzi.',
+      tijelo=LP_TIJELO, ruke={'u': [[-.35, -.75, -.55], [-.25, .75, .6]], 'f': [[.05, .75, .65], [-.1, .8, .6]]}, kam=KAM_LP,
+      oprema=[LP_OPREMA, ['poluge', [-.45, 2.05, .65]]], sad=povlacenje(False)),
+ dict(slug='veslanje-uski-hvat', br=28, naziv='Veslanje na donjoj koloturi, uski hvat', en='seated cable row, V-handle', **LED, **SAG,
+      opis='Sjedeći, stopala na osloncu, koljena blago savijena; V-ručka se povlači prema trbuhu, trup ostaje gotovo uspravan.',
+      tijelo=VESL_TIJELO, ruke={'u': [[-.25, -.55, -.8], [-.05, -.15, .99]], 'f': [[.08, -.05, .99], [-.02, -.1, .99]]}, kam=KAM_VESL,
+      oprema=VESL_OPREMA + [['sipka_ruke', .14]], sad=veslanje()),
+ dict(slug='veslanje-siroki-hvat', br=29, naziv='Veslanje na donjoj koloturi, široki hvat', en='seated cable row, wide bar', **LED, ravan='transverzalna', os='longitudinalna (uzdužna)',
+      opis='Sjedeći, široka šipka; laktovi idu u stranu i unatrag, pa jače rade stražnji deltoid i mišići između lopatica.',
+      tijelo=VESL_TIJELO, ruke={'u': [[-.75, -.35, -.55], [-.25, -.15, .96]], 'f': [[0, -.05, 1], [-.05, -.1, .99]]}, kam=KAM_VESL,
+      oprema=VESL_OPREMA + [['sipka_ruke', .9]], sad=veslanje(sirok=True)),
+ dict(slug='jednorucno-veslanje', br=30, naziv='Jednoručno veslanje s bučicom na klupi', en='one-arm dumbbell row', **LED, **SAG,
+      opis='Lijevo koljeno i lijeva ruka na klupi, desno stopalo na podu, leđa ravna i paralelna s podom; bučica se povlači prema kuku.',
+      tijelo={'trup': 80, 'kuk': [0, .92, 0], 'noge': {'d': {'ik': [-.28, .072, -.05]}, 'l': {'a': [0, 92, 92]}}},
+      ruke={'d': {'u': [[-.2, -.35, -.92], [-.05, -.17, .98]], 'f': [[-.02, -.17, .98], [-.02, -.17, .98]]}, 'l': {'u': [-.05, -.12, .99], 'f': [-.03, -.1, .99]}},
+      kam={'pos': [-2.4, 1.6, 1.0], 'look': [0, .7, .1], 'fov': 44},
+      oprema=[['blok', [[.36, .45, 1.15, .16, .225, 0, 0]]], ['bucice', 'd']], sad=veslanje('↓ Spuštanje', '↑ Podizanje', trbuh='steže trup, ne dopušta rotaciju')),
+ dict(slug='veslanje-kosa-klupa', br=31, naziv='Veslanje s bučicom na kosoj klupi', en='incline chest-supported dumbbell row', **LED, **SAG,
+      opis='Prsa na kosoj klupi (oko 45°), stopala na podu; obje bučice se povlače prema kukovima, trup ostaje na klupi.',
+      tijelo={'trup': 45, 'kuk': [0, .62, -.1], 'noge': {'d': {'ik': [-.13, .072, -.72]}, 'l': {'ik': [.13, .072, -.72]}}},
+      ruke={'u': [[-.3, -.62, -.72], [-.1, -.7, .7]], 'f': [[-.03, -.7, .71], [-.03, -.7, .71]]}, kam={'pos': [-2.4, 1.5, 1.4], 'look': [0, .7, 0], 'fov': 44},
+      oprema=[['prikvaci', [[3, [0, 1.15, .19], [.36, .85, .06]]]], ['blok', [[.08, .75, .08, 0, .37, .0, 0, 'm'], [.4, .05, .7, 0, .02, -.1, 0, 'm']]], 'bucice'],
+      sad=veslanje('↓ Spuštanje', '↑ Podizanje')),
+ dict(slug='zgibovi-neutralni', br=32, naziv='Zgibovi, neutralni hvat', en='neutral-grip pull-up', **LED, **SAG,
+      opis='Viseći na ručkama s dlanovima jedan prema drugome; tijelo se podiže dok brada ne prijeđe ručke, bez ljuljanja.',
+      tijelo={'trup': 3, 'kuk': [0, .885, 0], 'noge': [-25, 55, 40], 'drzi': [0, 2.12, .05]},
+      ruke={'u': [[-.3, -.8, .5], [-.12, .98, .12]], 'f': [[.08, .9, .4], [-.05, .99, .08]]}, kam={'pos': [-2.4, 1.75, 2.1], 'look': [0, 1.5, 0], 'fov': 44},
+      oprema=[['blok', [[1.3, .04, .04, 0, 2.16, .05, 0, 'm'], [.06, 2.3, .06, -.65, 1.15, .05, 0, 'm'], [.06, 2.3, .06, .65, 1.15, .05, 0, 'm']]]], sad=zgibovi()),
 ]
 
 def js(o): return json.dumps(o, ensure_ascii=False)
