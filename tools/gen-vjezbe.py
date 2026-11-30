@@ -5,7 +5,7 @@ import json, os, re
 
 ROOT = os.path.join(os.path.dirname(__file__), '..')
 BASE = open(os.path.join(ROOT, 'tools/sablon-vjezba.html'), encoding='utf-8').read()
-V = 'v=202611300212'
+V = 'v=202611300246'
 
 # ---------- Mišići ----------
 MIS = {
@@ -462,6 +462,82 @@ VJ += [
       tijelo={'trup': 3, 'kuk': [0, .885, 0], 'noge': [-25, 55, 40], 'drzi': [0, 2.12, .05]},
       ruke={'u': [[-.3, -.8, .5], [-.12, .98, .12]], 'f': [[.08, .9, .4], [-.05, .99, .08]]}, kam={'pos': [-2.4, 1.75, 2.1], 'look': [0, 1.5, 0], 'fov': 44},
       oprema=[['blok', [[1.3, .04, .04, 0, 2.16, .05, 0, 'm'], [.06, 2.3, .06, -.65, 1.15, .05, 0, 'm'], [.06, 2.3, .06, .65, 1.15, .05, 0, 'm']]]], sad=zgibovi()),
+]
+
+
+# ---------- Ramena ----------
+MIS.update({
+ 'trapez': (['Trapezasti mišić', 'm. trapezius', 'Trapezasti mišić'], '/trapezius/i',
+   {'pog': 'back', 'g': 'Leđa', 'dl': 'Dijelovi', 'd': ['Gornji (silazni) dio', 'Srednji (poprečni) dio', 'Donji (uzlazni) dio'],
+    'f': ['Gornji dio: elevacija i rotacija lopatice prema gore (pomaže podizanju ruke iznad glave)', 'Srednji dio: retrakcija lopatica'], 'o': ['Rombasti mišići (mm. rhomboidei)']}),
+})
+def potisak_ramena():
+    return [('ag', 'pdelt', ('ITE', 'koči spuštanje'), ('ITK', 'fleksija i abdukcija ramena')),
+            ('ag', 'mdelt', ('ITE', 'koči spuštanje'), ('ITK', 'abdukcija ramena')),
+            ('si', 'triceps', ('ITE', 'koči fleksiju lakta'), ('ITK', 'ekstenzija lakta')),
+            ('si', 'trapez', ('ITE', 'koči rotaciju lopatice prema dolje'), ('ITK', 'gornji dio rotira lopaticu prema gore')),
+            ('st', 'manseta', ('IM', 'centrira glavu nadlaktične kosti'), ('IM', 'centrira glavu nadlaktične kosti')),
+            ('st', 'trbuh', ('IM', 'steže trup, leđa uz naslon'), ('IM', 'steže trup, leđa uz naslon')),
+            ('an', 'latiss', ('–', 'opušten'), ('–', 'opušten'))], \
+           [[('Rame', 'adukcija'), ('Lakat', 'fleksija')], [('Rame', 'abdukcija'), ('Lakat', 'ekstenzija')]], '↓ Spuštanje', '↑ Podizanje'
+def straznje_rame(st_trup='drži trup mirno'):
+    return [('ag', 'sdelt', ('ITE', 'koči horizontalnu adukciju'), ('ITK', 'horizontalna abdukcija ramena')),
+            ('si', 'lopatice', ('ITE', 'koče protrakciju lopatica'), ('ITK', 'retrakcija lopatica')),
+            ('si', 'manseta', ('ITE', 'koči unutarnju rotaciju'), ('ITK', 'podgrebeni i mali obli: vanjska rotacija')),
+            ('st', 'trbuh', ('IM', 'steže trup'), ('IM', 'steže trup')),
+            ('st', 'erector', ('IM', st_trup), ('IM', st_trup)),
+            ('an', 'prsni', ('–', 'opušten'), ('–', 'opušten'))], \
+           [[('Rame', 'horizontalna adukcija'), ('Lopatica', 'protrakcija')], [('Rame', 'horizontalna abdukcija'), ('Lopatica', 'retrakcija')]], '← Vraćanje', '→ Otvaranje'
+def odrucenje():
+    return [('ag', 'mdelt', ('ITE', 'koči adukciju'), ('ITK', 'abdukcija ramena')),
+            ('si', 'pdelt', ('ITE', 'koči spuštanje'), ('ITK', 'pomaže abdukciji')),
+            ('si', 'trapez', ('ITE', 'koči rotaciju lopatice prema dolje'), ('ITK', 'gornji dio rotira lopaticu prema gore')),
+            ('si', 'manseta', ('ITE', 'nadgrebeni koči adukciju'), ('ITK', 'nadgrebeni pokreće početak abdukcije')),
+            ('st', 'trbuh', ('IM', 'steže trup, bez zamaha'), ('IM', 'steže trup, bez zamaha')),
+            ('an', 'latiss', ('–', 'opušten'), ('–', 'opušten'))], \
+           [[('Rame', 'adukcija')], [('Rame', 'abdukcija')]], '↓ Spuštanje', '↑ Podizanje'
+
+RAM = dict(reg='ramena', regn='Ramena')
+TRA = dict(ravan='transverzalna (horizontalna)', os='longitudinalna (uzdužna)')
+KAM_RS = {'pos': [-2.1, 1.65, 2.1], 'look': [0, 1.05, 0], 'fov': 42}
+KAM_RST = {'pos': [-2.2, 1.65, 2.6], 'look': [0, 1.15, 0], 'fov': 42}
+KAM_STRAGA = {'pos': [-2.1, 1.75, -2.0], 'look': [0, 1.1, 0], 'fov': 42}
+SJ_RAV = {'trup': -4, 'kuk': [0, .5, 0], 'noge': [-85, 5, 0]}
+STOJ = {'trup': 6, 'kuk': [0, .885, 0], 'noge': {'d': {'ik': [-.13, .072, .02]}, 'l': {'ik': [.13, .072, .02]}}}
+RP_ruke = {'u': [[-.98, -.05, -.15], [.12, -.05, .99]], 'f': [[-.95, -.05, .25], [.3, -.05, .95]]}
+TORANJ = lambda x: [.1, 2.0, .1, x, 1.0, .35, 0, 'm']
+VJ += [
+ dict(slug='shoulder-press-smith', br=33, naziv='Sjedeći shoulder press na Smith spravi', en='seated Smith machine shoulder press', **RAM, **FRO,
+      opis='Sjedeći, leđa uz uspravni naslon; šipka Smith sprave ide od visine brade do iznad glave, laktovi blago ispred tijela.',
+      tijelo=SJ_RAV, ruke={'u': [[-.2, .98, .05], [-.9, -.15, .25]], 'f': [[-.05, .99, .05], [-.03, .99, .12]]}, kam=KAM_RS, oprema=['sjedalo', 'sipka'], sad=potisak_ramena()),
+ dict(slug='potisak-ramena-sprava', br=34, naziv='Potisak za ramena na spravi', en='machine shoulder press', **RAM, **FRO,
+      opis='Sjedeći, leđa uz naslon, ručke u visini ramena; potisak prema gore dok se laktovi gotovo ne ispruže.',
+      tijelo=SJ_RAV, ruke={'u': [[-.2, .98, .05], [-.9, -.15, .25]], 'f': [[-.05, .99, .05], [-.03, .99, .12]]}, kam=KAM_RS, oprema=['sjedalo', ['poluge', [-.55, 1.2, -.42]]], sad=potisak_ramena()),
+ dict(slug='reverse-pec-deck', br=35, naziv='Reverse Pec Deck', en='reverse pec deck (rear delt)', **RAM, **TRA,
+      opis='Sjedeći licem prema spravi, prsa na jastuku; ruke ispružene ispred tijela otvaraju se u stranu do linije ramena.',
+      tijelo={'trup': 4, 'kuk': [0, .5, 0], 'noge': [-85, 5, 0]}, ruke=RP_ruke, kam=KAM_STRAGA,
+      oprema=[['blok', [[.42, .07, .42, 0, .4, .02, 0], [.08, .38, .08, 0, .19, .02, 0, 'm'], [.08, 1.7, .08, 0, .85, .5, 0, 'm']]], ['prikvaci', [[3, [0, 1.2, .2], [.36, .45, .07]]]], ['poluge', [-.16, 1.62, .4]]],
+      sad=straznje_rame()),
+ dict(slug='reverse-fly-cross', br=36, naziv='Zadnje rame na cross spravi (reverse fly)', en='cable reverse fly', **RAM, **TRA,
+      opis='Stojeći između dviju sajli u visini ramena, sajle prekrižene (desna ruka drži lijevu sajlu); ruke se otvaraju u stranu i unatrag.',
+      tijelo=STOJ, ruke=RP_ruke, kam=KAM_STRAGA,
+      oprema=[['blok', [TORANJ(.98), TORANJ(-.98)]], ['sajla_ruke', {'p': [.95, 1.42, .35], 'kome': 'd'}], ['sajla_ruke', {'p': [-.95, 1.42, .35], 'kome': 'l'}]], sad=straznje_rame('drži trup uspravno')),
+ dict(slug='jednorucno-zadnje-rame', br=37, naziv='Jednoručno zadnje rame na cross spravi', en='single-arm cable reverse fly', **RAM, **TRA,
+      opis='Stojeći bočno do sprave, desna ruka drži sajlu s lijeve strane u visini ramena i otvara se u stranu; trup se ne okreće.',
+      tijelo=STOJ, ruke={'d': RP_ruke, 'l': {'u': [-.35, -.9, .1], 'f': [.65, .3, .7]}}, kam=KAM_STRAGA,
+      oprema=[['blok', [TORANJ(.98)]], ['sajla_ruke', {'p': [.95, 1.42, .35], 'kome': 'd'}]], sad=straznje_rame('drži trup uspravno, bez okretanja')),
+ dict(slug='odrucenje-sajla', br=38, naziv='Jednoručno lateralno odručenje na sajli', en='single-arm cable lateral raise', **RAM, **FRO,
+      opis='Stojeći bočno do sprave, sajla s donje kolotura ide ispred tijela do desne ruke; ruka se podiže u stranu do visine ramena.',
+      tijelo=STOJ, ruke={'d': {'u': [[-.99, .05, .1], [.2, -.97, .15]], 'f': [[-.98, .08, .15], [.25, -.95, .18]]}, 'l': {'u': [-.92, -.35, .1], 'f': [-.9, -.3, .2]}}, kam=KAM_RST,
+      oprema=[['blok', [[.1, 1.9, .1, .62, .95, .1, 0, 'm']]], ['sajla_ruke', {'p': [.5, .12, .12], 'kome': 'd'}]], sad=odrucenje()),
+ dict(slug='lateralno-bucice-sjedeci', br=39, naziv='Lateralno podizanje bučica (sjedeći)', en='seated dumbbell lateral raise', **RAM, **FRO,
+      opis='Sjedeći na rubu klupe, leđa ravna; bučice se podižu u stranu do visine ramena, laktovi blago savijeni.',
+      tijelo={'trup': 2, 'kuk': [0, .5, 0], 'noge': [-85, 5, 0]}, ruke={'u': [[-.99, .05, .08], [-.15, -.98, .12]], 'f': [[-.98, .05, .15], [-.12, -.98, .15]]}, kam=KAM_RS,
+      oprema=[['blok', [[.4, .07, .6, 0, .4, -.05, 0], [.08, .38, .08, 0, .19, -.05, 0, 'm']]], 'bucice'], sad=odrucenje()),
+ dict(slug='bocno-odrucenje-sprava', br=40, naziv='Sjedeće bočno odručenje na spravi', en='machine lateral raise', **RAM, **FRO,
+      opis='Sjedeći u spravi, jastuci na vanjskoj strani nadlaktica, laktovi savijeni; nadlaktice se podižu u stranu do visine ramena.',
+      tijelo=SJ_RAV, ruke={'u': [[-.99, .05, .08], [-.15, -.98, .12]], 'f': [[-.3, .05, .95], [-.05, -.2, .98]]}, kam=KAM_RS,
+      oprema=['sjedalo', ['prikvaci', [[4, [-.245, 1.22, 0], [.06, .16, .14]], [6, [.245, 1.22, 0], [.06, .16, .14]]]]], sad=odrucenje()),
 ]
 
 def js(o): return json.dumps(o, ensure_ascii=False)
